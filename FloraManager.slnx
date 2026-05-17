@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FloraManager.Tests/FloraManager.Tests.csproj" />
+  <Project Path="FloraManager/FloraManager.csproj" />
+</Solution>
