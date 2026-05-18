@@ -12,5 +12,8 @@ namespace FloraManager.Data
         public DbSet<CareTask> CareTasks { get; set; }
 
         public DbSet<CareProduct> CareProducts { get; set; }
+
+        public DbSet<ObservationNote> ObservationNotes { get; set; }
+
     }
 }
