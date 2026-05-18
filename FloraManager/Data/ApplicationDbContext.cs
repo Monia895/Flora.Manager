@@ -8,5 +8,7 @@ namespace FloraManager.Data
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
     {
         public DbSet<Plant> Plants { get; set; }
+
+        public DbSet<CareTask> CareTasks { get; set; }
     }
 }
