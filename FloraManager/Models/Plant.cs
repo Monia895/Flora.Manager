@@ -1,0 +1,43 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace FloraManager.Models
+{
+    public class Plant
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        public string CommonName { get; set; } = string.Empty;
+
+        [MaxLength(100)]
+        public string? LatinName { get; set; }
+
+        [MaxLength(100)]
+        public string? Species { get; set; }
+
+        [MaxLength(100)]
+        public string? Location { get; set; }
+
+        public DateTime? PurchaseDate { get; set; }
+
+        public DateTime AddedDate { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(50)]
+        public string? LightRequirements { get; set; }
+
+        [MaxLength(50)]
+        public string? WaterRequirements { get; set; }
+
+        [MaxLength(50)]
+        public string? HealthStatus { get; set; }
+
+        public string? ImageUrl { get; set; }
+
+        [MaxLength(500)]
+        public string? Description { get; set; }
+
+        public bool IsActive { get; set; } = true;
+    }
+}
