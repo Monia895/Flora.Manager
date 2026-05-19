@@ -69,9 +69,8 @@ namespace FloraManager.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AssignedTo")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<string>("AssignedToUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("CompletedDate")
                         .HasColumnType("datetime2");
@@ -82,6 +81,9 @@ namespace FloraManager.Data.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PlantId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("ScheduledDate")
                         .HasColumnType("datetime2");
@@ -95,6 +97,10 @@ namespace FloraManager.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedToUserId");
+
+                    b.HasIndex("PlantId");
 
                     b.ToTable("CareTasks");
                 });
@@ -128,6 +134,9 @@ namespace FloraManager.Data.Migrations
                     b.Property<bool>("HasNewLeaves")
                         .HasColumnType("bit");
 
+                    b.Property<int>("PlantId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -137,6 +146,8 @@ namespace FloraManager.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PlantId");
 
                     b.ToTable("ObservationNotes");
                 });
@@ -197,6 +208,31 @@ namespace FloraManager.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Plants");
+                });
+
+            modelBuilder.Entity("FloraManager.Models.TaskProduct", b =>
+                {
+                    b.Property<int>("CareTaskId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CareProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Cost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("CareTaskId", "CareProductId");
+
+                    b.HasIndex("CareProductId");
+
+                    b.ToTable("TaskProducts");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -401,6 +437,53 @@ namespace FloraManager.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("FloraManager.Models.CareTask", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "AssignedTo")
+                        .WithMany()
+                        .HasForeignKey("AssignedToUserId");
+
+                    b.HasOne("FloraManager.Models.Plant", "Plant")
+                        .WithMany("CareTasks")
+                        .HasForeignKey("PlantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignedTo");
+
+                    b.Navigation("Plant");
+                });
+
+            modelBuilder.Entity("FloraManager.Models.ObservationNote", b =>
+                {
+                    b.HasOne("FloraManager.Models.Plant", "Plant")
+                        .WithMany("ObservationNotes")
+                        .HasForeignKey("PlantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Plant");
+                });
+
+            modelBuilder.Entity("FloraManager.Models.TaskProduct", b =>
+                {
+                    b.HasOne("FloraManager.Models.CareProduct", "CareProduct")
+                        .WithMany()
+                        .HasForeignKey("CareProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FloraManager.Models.CareTask", "CareTask")
+                        .WithMany("TaskProducts")
+                        .HasForeignKey("CareTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CareProduct");
+
+                    b.Navigation("CareTask");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -450,6 +533,18 @@ namespace FloraManager.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FloraManager.Models.CareTask", b =>
+                {
+                    b.Navigation("TaskProducts");
+                });
+
+            modelBuilder.Entity("FloraManager.Models.Plant", b =>
+                {
+                    b.Navigation("CareTasks");
+
+                    b.Navigation("ObservationNotes");
                 });
 #pragma warning restore 612, 618
         }

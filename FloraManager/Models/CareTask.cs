@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FloraManager.Models
 {
@@ -31,7 +33,21 @@ namespace FloraManager.Models
 
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
-        [MaxLength(100)]
-        public string? AssignedTo { get; set; }
+        // Klucz obcy do Plant
+        [Required]
+        public int PlantId { get; set; }
+
+        [ForeignKey("PlantId")]
+        public Plant Plant { get; set; } = null!;
+
+        // Klucz obcy do użytkownika
+        public string? AssignedToUserId { get; set; }
+
+        [ForeignKey("AssignedToUserId")]
+        public IdentityUser? AssignedTo { get; set; }
+
+        // Nawigacja
+        public ICollection<TaskProduct> TaskProducts { get; set; } = new List<TaskProduct>();
+
     }
 }

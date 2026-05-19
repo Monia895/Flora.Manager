@@ -15,5 +15,15 @@ namespace FloraManager.Data
 
         public DbSet<ObservationNote> ObservationNotes { get; set; }
 
+        public DbSet<TaskProduct> TaskProducts { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<TaskProduct>()
+                .HasKey(tp => new { tp.CareTaskId, tp.CareProductId });
+        }
+
     }
 }

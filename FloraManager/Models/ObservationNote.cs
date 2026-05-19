@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FloraManager.Models
 {
@@ -27,5 +28,12 @@ namespace FloraManager.Models
 
         [MaxLength(500)]
         public string? DiseaseDescription { get; set; }
+
+        // Klucz obcy do Plant
+        [Required]
+        public int PlantId { get; set; }
+
+        [ForeignKey("PlantId")]
+        public Plant Plant { get; set; } = null!;
     }
 }
