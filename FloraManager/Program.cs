@@ -1,8 +1,9 @@
 using FloraManager.Data;
+using FloraManager.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using NLog.Web;
 using NLog;
+using NLog.Web;
 
 
 namespace FloraManager
@@ -26,11 +27,14 @@ namespace FloraManager
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+            //potwerdzenie konta na mailu
+            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
             builder.Services.AddControllersWithViews();
+
+            builder.Services.AddScoped<IPlantService, PlantService>();
 
             var app = builder.Build();
 
@@ -64,6 +68,7 @@ namespace FloraManager
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.UseRouting();
 
             app.UseAuthorization();
