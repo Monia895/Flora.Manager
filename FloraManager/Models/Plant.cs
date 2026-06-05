@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FloraManager.Models
 {
@@ -14,8 +15,10 @@ namespace FloraManager.Models
         [MaxLength(100)]
         public string? LatinName { get; set; }
 
-        [MaxLength(100)]
-        public string? Species { get; set; }
+        [Required]
+        public int PlantSpeciesId { get; set; }
+        [ForeignKey("PlantSpeciesId")]
+        public PlantSpecies? PlantSpecies { get; set; }
 
         [MaxLength(100)]
         public string? Location { get; set; }

@@ -1,0 +1,85 @@
+﻿using FloraManager.Data;
+using FloraManager.Models;
+using FloraManager.DTOs;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+
+namespace FloraManager.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class CareTasksController : ControllerBase
+    {
+        private readonly ApplicationDbContext _context;
+
+        public CareTasksController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        // Pobiera zadania dla konkretnej rośliny
+        [HttpGet("plant/{plantId}")]
+        public async Task<IActionResult> GetTasksForPlant(int plantId)
+        {
+            var tasks = await _context.CareTasks
+                .Where(t => t.PlantId == plantId)
+                .OrderBy(t => t.ScheduledDate)
+                .Select(t => new CareTaskDto
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    Description = t.Description,
+                    Status = t.Status.ToString(),
+                    ScheduledDate = t.ScheduledDate
+                })
+                .ToListAsync();
+
+            return Ok(tasks);
+        }
+
+        // Dodaje nowe zadanie
+        [HttpPost]
+        [Authorize(Roles = "Admin,Opiekun")]
+        public async Task<IActionResult> CreateTask([FromBody] CreateCareTaskDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var task = new CareTask
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                ScheduledDate = dto.ScheduledDate,
+                PlantId = dto.PlantId,
+                Status = FloraManager.Models.TaskStatus.Planned,
+                AssignedToUserId = userId
+            };
+
+            _context.CareTasks.Add(task);
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        // Oznacza zadanie jako wykonane
+        [HttpPut("{id}/complete")]
+        [Authorize(Roles = "Admin,Opiekun")]
+        public async Task<IActionResult> MarkTaskAsCompleted(int id)
+        {
+            var task = await _context.CareTasks.FindAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            task.Status = FloraManager.Models.TaskStatus.Completed;
+            task.CompletedDate = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+    }
+}

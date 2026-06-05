@@ -3,26 +3,26 @@ using FloraManager.Services;
 using Microsoft.AspNetCore.Mvc;
 using FloraManager.DTOs;
 using FloraManager.Mappers;
-//using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FloraManager.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize]
+    [Authorize]
     public class PlantsController : ControllerBase
     {
         private readonly IPlantService _plantService;
         private readonly PlantMapper _mapper;
 
-        public PlantsController(IPlantService plantService)
+        public PlantsController(IPlantService plantService, PlantMapper mapper)
         {
             _plantService = plantService;
-            _mapper = new PlantMapper();
+            _mapper = mapper;
         }
 
         [HttpGet]
-        //[AllowAnonymous]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
             var plants = await _plantService.GetAllActivePlantsAsync();
@@ -30,8 +30,15 @@ namespace FloraManager.Controllers
             return Ok(dtos);
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var plant = await _plantService.GetPlantByIdAsync(id);
+            return plant == null ? NotFound() : Ok(_mapper.PlantToPlantDto(plant));
+        }
+
         [HttpPost]
-        //[Authorize(Roles = "Admin, Opiekun")]
+        [Authorize(Roles = "Admin,Opiekun")]
         public async Task<IActionResult> Create([FromBody] CreatePlantDto newPlantDto)
         {
             if (!ModelState.IsValid)
@@ -47,8 +54,8 @@ namespace FloraManager.Controllers
             return CreatedAtAction(nameof(GetAll), new { id = resultDto.Id }, resultDto);
         }
 
-        [HttpPut("{id}")]
-        //[Authorize(Roles = "Opiekun")]
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin,Opiekun")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdatePlantDto updateDto)
         {
             if (!ModelState.IsValid)
@@ -67,8 +74,8 @@ namespace FloraManager.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
-        //[Authorize(Roles = "Admin")]
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var existingPlant = await _plantService.GetPlantByIdAsync(id);

@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Panel Roślin - Katalog Gatunków";
+}
+
+<div class="container mt-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="text-success fw-bold"><i class="bi bi-book"></i> Encyklopedia Roślin</h2>
+            <p class="text-muted">Przeglądaj bazę gatunków i dodawaj je jednym kliknięciem do swojej kolekcji.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="Szukaj gatunku (np. Monstera)...">
+                <button class="btn btn-success" type="button"><i class="bi bi-search"></i> Szukaj</button>
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <button class="btn btn-outline-danger mt-3 shadow-sm">+ Dodaj nowy gatunek (Admin)</button>
+            }
+        </div>
+    </div>
+
+    <div class="row" id="species-container">
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 shadow-sm border-0 text-center overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                     class="card-img-top" alt="Monstera" style="height: 200px; object-fit: cover;">
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-success mb-0">Monstera dziurawa</h5>
+                    <p class="card-text text-muted" style="font-style: italic; font-size: 0.9rem;">Monstera deliciosa</p>
+                    <ul class="list-unstyled text-start mt-3 mb-0" style="font-size: 0.85rem;">
+                        <li><i class="bi bi-sun text-warning"></i> Jasne stanowisko</li>
+                        <li><i class="bi bi-droplet text-info"></i> Umiarkowane</li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3">
+                    <button class="btn btn-sm btn-outline-success w-100"><i class="bi bi-plus-circle"></i> Dodaj do moich roślin</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 shadow-sm border-0 text-center overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1632207691143-643e2a9a9361?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                     class="card-img-top" alt="Zamiokulkas" style="height: 200px; object-fit: cover;">
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-success mb-0">Zamiokulkas</h5>
+                    <p class="card-text text-muted" style="font-style: italic; font-size: 0.9rem;">Zamioculcas zamiifolia</p>
+                    <ul class="list-unstyled text-start mt-3 mb-0" style="font-size: 0.85rem;">
+                        <li><i class="bi bi-moon text-secondary"></i> Cieniste stanowisko</li>
+                        <li><i class="bi bi-droplet text-info"></i> Bardzo rzadkie</li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3">
+                    <button class="btn btn-sm btn-outline-success w-100"><i class="bi bi-plus-circle"></i> Dodaj do moich roślin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -7,6 +7,7 @@
         public string? LatinName { get; set; }
         public string? Location { get; set; }
         public string? HealthStatus { get; set; }
+        public string? ImageUrl { get; set; }
     }
     public class CreatePlantDto
     {
@@ -25,5 +26,6 @@
         public string? Location { get; set; }
         public string? LightRequirements { get; set; }
         public string? WaterRequirements { get; set; }
+        public string? ImageUrl { get; set; }
     }
 }

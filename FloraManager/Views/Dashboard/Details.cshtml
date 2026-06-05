@@ -1,0 +1,307 @@
+﻿@{
+    ViewData["Title"] = "Szczegóły rośliny";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success" id="plant-title">Ładowanie...</h2>
+        <div>
+            @if (User.IsInRole("Admin"))
+            {
+                <button id="delete-plant-btn" class="btn btn-outline-danger me-2">
+                    <i class="bi bi-trash"></i> Usuń roślinę
+                </button>
+            }
+            <a href="/Dashboard/Index" class="btn btn-outline-secondary">Powrót do kolekcji</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <input type="file" id="plantImageInput" accept="image/jpeg, image/png, image/webp" class="d-none" />
+                <div id="image-container" class="position-relative d-none">
+                    <img id="plant-image-display" src="" alt="Zdjęcie rośliny" class="card-img-top" style="max-height: 300px; object-fit: cover;" />
+                    <button id="change-image-btn" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 shadow-sm">Zmień zdjęcie</button>
+                </div>
+                <div id="no-image-placeholder" class="bg-light text-center p-5 text-muted" style="border-bottom: 1px solid #eee;">
+                    <i class="bi bi-image" style="font-size: 3rem;"></i>
+                    <p class="mb-0">Brak zdjęcia</p>
+                    <button id="upload-image-btn" class="btn btn-sm btn-outline-success mt-2">Wgraj zdjęcie</button>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title fw-bold" id="detail-common-name"></h5>
+                    <h6 class="card-subtitle mb-3 text-muted" style="font-style: italic;" id="detail-latin-name"></h6>
+                    <ul class="list-group list-group-flush mt-3">
+                        <li class="list-group-item px-0">
+                            <strong><i class="bi bi-geo-alt-fill text-danger"></i> Lokalizacja:</strong> <span id="detail-location"></span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong><i class="bi bi-heart-fill text-success"></i> Status:</strong> <span id="detail-status"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Plan pielęgnacji</h5>
+                    <button class="btn btn-sm btn-light text-success fw-bold" data-bs-toggle="modal" data-bs-target="#addTaskModal">+ Dodaj zadanie</button>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush" id="tasks-list">
+                        <li class="list-group-item text-center p-5 text-muted">Ładowanie zadań...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addTaskModalLabel">Dodaj nowe zadanie</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addTaskForm">
+                    <div class="mb-3">
+                        <label class="form-label">Tytuł zadania (np. Podlewanie) *</label>
+                        <input type="text" class="form-control" id="TaskTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Opis (opcjonalnie)</label>
+                        <textarea class="form-control" id="TaskDescription" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Data zaplanowania *</label>
+                        <input type="date" class="form-control" id="TaskDate" required>
+                    </div>
+                    <div id="task-error-message" class="alert alert-danger d-none"></div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                        <button type="submit" class="btn btn-success">Zapisz zadanie</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const plantId = @ViewBag.PlantId;
+        let currentPlant = null;
+
+        document.addEventListener("DOMContentLoaded", async function() {
+            await loadPlantData();
+            await loadTasks();
+            setupImageUpload();
+            setupTaskUpload();
+        });
+
+        async function loadPlantData() {
+            try {
+                const response = await fetch(`/api/plants/${plantId}`);
+                if (!response.ok) throw new Error("Nie znaleziono rośliny.");
+                currentPlant = await response.json();
+
+                document.getElementById('plant-title').textContent = currentPlant.commonName;
+                document.getElementById('detail-common-name').textContent = currentPlant.commonName;
+                document.getElementById('detail-latin-name').textContent = currentPlant.latinName || 'Brak nazwy łacińskiej';
+                document.getElementById('detail-location').textContent = currentPlant.location || 'Nie ustawiono';
+                document.getElementById('detail-status').textContent = currentPlant.healthStatus || 'Nieznany';
+
+                if (currentPlant.imageUrl) {
+                    document.getElementById('plant-image-display').src = currentPlant.imageUrl;
+                    document.getElementById('image-container').classList.remove('d-none');
+                    document.getElementById('no-image-placeholder').classList.add('d-none');
+                }
+            } catch (error) {
+                document.getElementById('plant-title').textContent = "Błąd ładowania";
+                console.error("Błąd:", error);
+            }
+        }
+
+        function setupImageUpload() {
+            const fileInput = document.getElementById('plantImageInput');
+            const btnUpload = document.getElementById('upload-image-btn');
+            const btnChange = document.getElementById('change-image-btn');
+
+            btnUpload.addEventListener('click', () => fileInput.click());
+            btnChange.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', async function() {
+                const file = this.files[0];
+                if (!file) return;
+
+                const originalBtnText = btnUpload.textContent;
+                btnUpload.textContent = "Wgrywanie...";
+                btnUpload.disabled = true;
+
+                const formData = new FormData();
+                formData.append('file', file);
+
+                try {
+                    const uploadResponse = await fetch('/api/files/upload', { method: 'POST', body: formData });
+                    if (!uploadResponse.ok) throw new Error("Błąd wgrywania pliku.");
+
+                    const uploadResult = await uploadResponse.json();
+
+                    const updateData = {
+                        commonName: currentPlant.commonName,
+                        latinName: currentPlant.latinName,
+                        location: currentPlant.location,
+                        lightRequirements: currentPlant.lightRequirements,
+                        waterRequirements: currentPlant.waterRequirements,
+                        imageUrl: uploadResult.filePath
+                    };
+
+                    const updateResponse = await fetch(`/api/plants/${plantId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updateData)
+                    });
+
+                    if (!updateResponse.ok && updateResponse.status !== 204) throw new Error("Błąd przy zapisie.");
+                    await loadPlantData();
+                } catch (error) {
+                    console.error(error);
+                    alert("Problem z wgraniem: " + error.message);
+                } finally {
+                    btnUpload.textContent = originalBtnText;
+                    btnUpload.disabled = false;
+                    fileInput.value = "";
+                }
+            });
+        }
+
+        const deleteBtn = document.getElementById('delete-plant-btn');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', async function() {
+                const isConfirmed = confirm("Czy na pewno chcesz bezpowrotnie usunąć tę roślinę oraz wszystkie jej zadania?");
+
+                if (!isConfirmed) return;
+
+                const originalText = deleteBtn.innerHTML;
+                deleteBtn.innerHTML = "Usuwanie...";
+                deleteBtn.disabled = true;
+
+                try {
+                    const response = await fetch(`/api/plants/${plantId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok || response.status === 204) {
+                        window.location.href = '/Dashboard/Index';
+                    } else {
+                        throw new Error("Brak uprawnień lub błąd serwera.");
+                    }
+                } catch (error) {
+                    console.error("Błąd usuwania:", error);
+                    alert("Nie udało się usunąć rośliny. " + error.message);
+
+                    deleteBtn.innerHTML = originalText;
+                    deleteBtn.disabled = false;
+                }
+            });
+        }
+
+        async function loadTasks() {
+            const taskList = document.getElementById('tasks-list');
+            try {
+                const response = await fetch(`/api/caretasks/plant/${plantId}`);
+                if (!response.ok) throw new Error("Błąd pobierania zadań");
+
+                const tasks = await response.json();
+
+                if (tasks.length === 0) {
+                    taskList.innerHTML = `<li class="list-group-item text-center p-5 text-muted">Brak zaplanowanych zadań. Czas coś dodać!</li>`;
+                    return;
+                }
+
+                taskList.innerHTML = tasks.map(t => {
+                    const isCompleted = t.status === 'Completed';
+
+                    return `
+                    <li class="list-group-item p-3 d-flex justify-content-between align-items-center ${isCompleted ? 'bg-light' : ''}">
+                        <div>
+                            <h6 class="mb-1 fw-bold ${isCompleted ? 'text-decoration-line-through text-muted' : ''}">${t.title}</h6>
+                            <small class="text-muted">${t.description || ''}</small>
+                        </div>
+                        <div class="text-end">
+                            ${isCompleted
+                                ? `<span class="badge bg-success mb-1"><i class="bi bi-check-all"></i> Wykonane</span>`
+                                : `<button class="btn btn-sm btn-outline-success mb-1" onclick="completeTask(${t.id})"><i class="bi bi-check2-circle"></i> Zrób to</button>`
+                            }
+                            <br>
+                            <small class="text-muted"><i class="bi bi-calendar"></i> ${new Date(t.scheduledDate).toLocaleDateString()}</small>
+                        </div>
+                    </li>
+                `}).join('');
+
+            } catch (error) {
+                taskList.innerHTML = `<li class="list-group-item text-danger text-center">Nie udało się załadować zadań.</li>`;
+            }
+        }
+
+        async function completeTask(taskId) {
+            try {
+                const response = await fetch(`/api/caretasks/${taskId}/complete`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok || response.status === 204) {
+                    await loadTasks();
+                } else {
+                    alert("Nie udało się zaktualizować statusu zadania.");
+                }
+            } catch (error) {
+                console.error("Błąd:", error);
+            }
+        }
+
+        function setupTaskUpload() {
+            document.getElementById('TaskDate').valueAsDate = new Date();
+
+            document.getElementById('addTaskForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const taskData = {
+                    title: document.getElementById('TaskTitle').value,
+                    description: document.getElementById('TaskDescription').value,
+                    scheduledDate: document.getElementById('TaskDate').value,
+                    plantId: plantId
+                };
+
+                try {
+                    const response = await fetch('/api/caretasks', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(taskData)
+                    });
+
+                    if (response.ok) {
+                        const modalElement = document.getElementById('addTaskModal');
+                        const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                        modalInstance.hide();
+
+                        document.getElementById('addTaskForm').reset();
+                        document.getElementById('task-error-message').classList.add('d-none');
+                        await loadTasks();
+                    } else {
+                        throw new Error("Nie udało się zapisać.");
+                    }
+                } catch (error) {
+                    const errorMsg = document.getElementById('task-error-message');
+                    errorMsg.textContent = "Błąd zapisu zadania. Sprawdź poprawność formularza.";
+                    errorMsg.classList.remove('d-none');
+                }
+            });
+        }
+    </script>
+}
