@@ -20,7 +20,6 @@ namespace FloraManager.Controllers
             _context = context;
         }
 
-        // Pobiera zadania dla konkretnej rośliny
         [HttpGet("plant/{plantId}")]
         public async Task<IActionResult> GetTasksForPlant(int plantId)
         {
@@ -40,7 +39,6 @@ namespace FloraManager.Controllers
             return Ok(tasks);
         }
 
-        // Dodaje nowe zadanie
         [HttpPost]
         [Authorize(Roles = "Admin,Opiekun")]
         public async Task<IActionResult> CreateTask([FromBody] CreateCareTaskDto dto)
@@ -63,7 +61,6 @@ namespace FloraManager.Controllers
             return Ok();
         }
 
-        // Oznacza zadanie jako wykonane
         [HttpPut("{id}/complete")]
         [Authorize(Roles = "Admin,Opiekun")]
         public async Task<IActionResult> MarkTaskAsCompleted(int id)

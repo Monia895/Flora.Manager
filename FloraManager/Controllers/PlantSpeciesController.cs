@@ -32,7 +32,7 @@ namespace FloraManager.Controllers
                 LatinName = dto.LatinName,
                 LightRequirements = dto.LightRequirements,
                 WaterRequirements = dto.WaterRequirements,
-                DefaultImageUrl = dto.DefaultImageUrl // TO MUSI TU BYĆ
+                DefaultImageUrl = dto.DefaultImageUrl
             };
 
             _context.PlantSpecies.Add(species);

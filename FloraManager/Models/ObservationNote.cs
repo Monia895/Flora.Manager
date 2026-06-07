@@ -29,7 +29,6 @@ namespace FloraManager.Models
         [MaxLength(500)]
         public string? DiseaseDescription { get; set; }
 
-        // Klucz obcy do Plant
         [Required]
         public int PlantId { get; set; }
 

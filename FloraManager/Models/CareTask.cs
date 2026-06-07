@@ -34,20 +34,17 @@ namespace FloraManager.Models
 
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
-        // Klucz obcy do Plant
         [Required]
         public int PlantId { get; set; }
 
         [ForeignKey("PlantId")]
         public Plant Plant { get; set; } = null!;
 
-        // Klucz obcy do użytkownika
         public string? AssignedToUserId { get; set; }
 
         [ForeignKey("AssignedToUserId")]
         public ApplicationUser? AssignedTo { get; set; }
 
-        // Nawigacja
         public ICollection<TaskProduct> TaskProducts { get; set; } = new List<TaskProduct>();
 
     }

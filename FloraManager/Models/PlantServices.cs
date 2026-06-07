@@ -14,7 +14,6 @@ namespace FloraManager.Services
 
         public async Task<IEnumerable<Plant>> GetAllActivePlantsAsync()
         {
-            // DODANE: .Include() dociąga dane o gatunku z drugiej tabeli
             return await _context.Plants
                 .Include(p => p.PlantSpecies)
                 .Where(p => p.IsActive)
@@ -23,7 +22,6 @@ namespace FloraManager.Services
 
         public async Task<Plant?> GetPlantByIdAsync(int id)
         {
-            // DODANE: .Include() dociąga dane o gatunku
             return await _context.Plants
                 .Include(p => p.PlantSpecies)
                 .FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
@@ -33,9 +31,8 @@ namespace FloraManager.Services
         {
             plant.AddedDate = DateTime.UtcNow;
             plant.IsActive = true;
-            plant.PlantSpecies = null; // Zabezpieczenie relacji
+            plant.PlantSpecies = null;
 
-            // Jeśli roślina nie ma statusu, domyślnie dajemy "Dobry" (żeby nie było "Nieznany")
             if (string.IsNullOrEmpty(plant.HealthStatus))
             {
                 plant.HealthStatus = "Dobry";
@@ -47,7 +44,7 @@ namespace FloraManager.Services
 
         public async Task UpdatePlantAsync(Plant plant)
         {
-            plant.PlantSpecies = null; // Zabezpieczenie przed psuciem relacji przez EF
+            plant.PlantSpecies = null;
 
             if (plant.PlantSpeciesId == 0)
             {

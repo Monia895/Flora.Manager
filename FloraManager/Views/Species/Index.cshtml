@@ -79,8 +79,7 @@
                 const speciesList = await response.json();
                 const container = document.getElementById('species-container');
 
-                if (!container) return; // Zabezpieczenie przed błędem, gdyby kontenera nie było
-
+                if (!container) return; 
                 container.innerHTML = '';
 
                 if (speciesList.length === 0) {

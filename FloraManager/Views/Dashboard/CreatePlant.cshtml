@@ -138,7 +138,6 @@
             let uploadedImageUrl = null;
             const fileInput = document.getElementById('SpeciesImageInput');
 
-            // 1. Obsługa opcjonalnego wgrywania pliku graficznego przez Twój FilesController
             if (fileInput.files.length > 0) {
                 const formData = new FormData();
                 formData.append('file', fileInput.files[0]);
@@ -160,7 +159,6 @@
                 }
             }
 
-            // 2. Przygotowanie struktury DTO dla bazy danych
             const speciesData = {
                 Name: document.getElementById('SpeciesName').value,
                 LatinName: document.getElementById('SpeciesLatinName').value,
@@ -169,7 +167,6 @@
                 ImageUrl: uploadedImageUrl
             };
 
-            // 3. Wysłanie danych do nowo utworzonego API
             try {
                 const response = await fetch('/api/plantspecies', {
                     method: 'POST',
@@ -180,14 +177,12 @@
                 if (response.ok) {
                     alert("Nowy gatunek został dodany!");
 
-                    // Zamknięcie okienka modalnego
                     const modalElement = document.getElementById('addSpeciesModal');
                     const modalInstance = bootstrap.Modal.getInstance(modalElement);
                     modalInstance.hide();
 
                     document.getElementById('addSpeciesForm').reset();
 
-                    // Odświeżenie strony, aby nowo dodany gatunek pojawił się na liście wyboru roślinki
                     location.reload();
                 } else {
                     alert("Błąd serwera podczas zapisywania gatunku.");
