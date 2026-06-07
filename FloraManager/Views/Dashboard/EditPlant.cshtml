@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Edytuj roślinę";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0">Edytuj parametry rośliny</h4>
+                </div>
+                <div class="card-body">
+
+                    <div id="loading-spinner" class="text-center my-4">
+                        <div class="spinner-border text-secondary" role="status"></div>
+                        <p class="mt-2">Pobieranie danych...</p>
+                    </div>
+
+                    <form id="editPlantForm" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label">Nazwa zwyczajowa *</label>
+                            <input type="text" class="form-control" id="CommonName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nazwa łacińska</label>
+                            <input type="text" class="form-control" id="LatinName">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Lokalizacja</label>
+                            <input type="text" class="form-control" id="Location">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Wymagania świetlne</label>
+                                <input type="text" class="form-control" id="LightRequirements">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Wymagania wodne</label>
+                                <input type="text" class="form-control" id="WaterRequirements">
+                            </div>
+                        </div>
+
+                        <div id="error-message" class="alert alert-danger d-none"></div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
+                            <button type="submit" class="btn btn-success">Zapisz zmiany</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const plantId = @ViewBag.PlantId;
+        document.addEventListener("DOMContentLoaded", async function() {
+            try {
+                const response = await fetch(`/api/plants/${plantId}`);
+                if (!response.ok) throw new Error("Nie znaleziono rośliny.");
+
+                const plant = await response.json();
+
+                document.getElementById('CommonName').value = plant.commonName || '';
+                document.getElementById('LatinName').value = plant.latinName || '';
+                document.getElementById('Location').value = plant.location || '';
+
+                document.getElementById('loading-spinner').classList.add('d-none');
+                document.getElementById('editPlantForm').classList.remove('d-none');
+
+            } catch (error) {
+                document.getElementById('loading-spinner').innerHTML =
+                    `<div class="alert alert-danger shadow-sm">Błąd: ${error.message}</div>`;
+            }
+        });
+
+        document.getElementById('editPlantForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const updateData = {
+                commonName: document.getElementById('CommonName').value,
+                latinName: document.getElementById('LatinName').value,
+                location: document.getElementById('Location').value,
+                lightRequirements: document.getElementById('LightRequirements').value,
+                waterRequirements: document.getElementById('WaterRequirements').value
+            };
+
+            try {
+                const response = await fetch(`/api/plants/${plantId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (response.ok || response.status === 204) {
+                    window.location.href = '/Dashboard/Index';
+                } else {
+                    const errorMsg = document.getElementById('error-message');
+                    errorMsg.textContent = "Błąd podczas zapisywania zmian w bazie danych.";
+                    errorMsg.classList.remove('d-none');
+                }
+            } catch (error) {
+                console.error('Błąd:', error);
+            }
+        });
+    </script>
+}

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using FloraManager.Data;
 
 namespace FloraManager.Models
 {
@@ -44,7 +45,7 @@ namespace FloraManager.Models
         public string? AssignedToUserId { get; set; }
 
         [ForeignKey("AssignedToUserId")]
-        public IdentityUser? AssignedTo { get; set; }
+        public ApplicationUser? AssignedTo { get; set; }
 
         // Nawigacja
         public ICollection<TaskProduct> TaskProducts { get; set; } = new List<TaskProduct>();

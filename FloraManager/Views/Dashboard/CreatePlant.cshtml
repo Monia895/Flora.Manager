@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "Dodaj roślinę";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Dodaj nową roślinę do kolekcji</h4>
+                </div>
+                <div class="card-body">
+                    <form id="createPlantForm">
+                        <div class="mb-3">
+                            <label class="form-label">Jak nazwiesz tę roślinę? *</label>
+                            <input type="text" class="form-control" id="CommonName" placeholder="np. Zdzichu albo Królowa Salonu" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Wybierz gatunek rośliny *</label>
+                            <select class="form-select" id="PlantSpeciesId" required>
+                                <option value="">Ładowanie dostępnych gatunków...</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Lokalizacja (np. Sypialnia)</label>
+                            <input type="text" class="form-control" id="Location">
+                        </div>
+
+                        <div id="error-message" class="alert alert-danger d-none"></div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
+                            <button type="submit" class="btn btn-success">Zapisz roślinę</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            try {
+                const response = await fetch('/api/species');
+                if (response.ok) {
+                    const speciesList = await response.json();
+                    const selectElement = document.getElementById('PlantSpeciesId');
+
+                    selectElement.innerHTML = '<option value="">-- Wybierz z listy --</option>' +
+                        speciesList.map(s => `<option value="${s.id}">${s.name} (${s.latinName})</option>`).join('');
+                }
+            } catch (error) {
+                console.error("Nie udało się załadować gatunków", error);
+            }
+        });
+
+        document.getElementById('createPlantForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const plantData = {
+                commonName: document.getElementById('CommonName').value,
+                location: document.getElementById('Location').value,
+                plantSpeciesId: parseInt(document.getElementById('PlantSpeciesId').value)
+            };
+
+            try {
+                const response = await fetch('/api/plants', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(plantData)
+                });
+
+                if (response.ok) {
+                    window.location.href = '/Dashboard/Index';
+                } else {
+                    document.getElementById('error-message').textContent = "Nie udało się zapisać rośliny. Wypełnij wymagane pola.";
+                    document.getElementById('error-message').classList.remove('d-none');
+                }
+            } catch (error) {
+                console.error('Błąd:', error);
+            }
+        });
+    </script>
+}

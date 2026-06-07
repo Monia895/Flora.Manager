@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Mój Panel - FloraManager";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success">🌿 Moja Kolekcja Roślin</h2>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Opiekun"))
+        {
+            <a href="/Dashboard/CreatePlant" class="btn btn-success shadow-sm">+ Dodaj nową roślinę</a>
+        }
+    </div>
+
+    <div class="row" id="plants-container">
+        <div class="text-center text-muted mt-5">
+            <div class="spinner-border text-success" role="status"></div>
+            <p class="mt-2">Ładowanie Twoich roślinek...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const canEdit = @((User.IsInRole("Admin") || User.IsInRole("Opiekun")).ToString().ToLower());
+
+        async function loadPlants() {
+            try {
+                const response = await fetch('/api/plants');
+                if (!response.ok) throw new Error('Błąd pobierania danych z serwera');
+
+                const plants = await response.json();
+                const container = document.getElementById('plants-container');
+
+                if (plants.length === 0) {
+                    container.innerHTML = `<div class="col-12 text-center mt-4"><div class="alert alert-info">Brak roślin w kolekcji.</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = plants.map(p => `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">${p.commonName}</h5>
+                                <h6 class="card-subtitle mb-3 text-muted" style="font-style: italic;">
+                                    ${p.latinName ? p.latinName : 'Brak nazwy łacińskiej'}
+                                </h6>
+                                <p class="card-text mb-1"><i class="bi bi-geo-alt-fill text-danger"></i> <strong>Lokalizacja:</strong> ${p.location ? p.location : 'Nie ustawiono'}</p>
+                                <p class="card-text"><i class="bi bi-heart-fill text-success"></i> <strong>Status:</strong> ${p.healthStatus ? p.healthStatus : 'Nieznany'}</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pb-3">
+                                <a href="/Dashboard/Details/${p.id}" class="btn btn-sm btn-outline-success w-100 mb-2">Szczegóły / Pielęgnacja</a>
+                                ${canEdit ? `<a href="/Dashboard/EditPlant/${p.id}" class="btn btn-sm btn-outline-secondary w-100">Edytuj parametry</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error("Błąd:", error);
+                document.getElementById('plants-container').innerHTML = '<div class="alert alert-danger">Błąd ładowania roślin.</div>';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadPlants);
+    </script>
+}

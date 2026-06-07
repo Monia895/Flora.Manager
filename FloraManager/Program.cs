@@ -1,9 +1,10 @@
 using FloraManager.Data;
+using FloraManager.Mappers;
+using FloraManager.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using NLog.Web;
 using NLog;
-
+using NLog.Web;
 
 namespace FloraManager
 {
@@ -15,69 +16,81 @@ namespace FloraManager
                 .LoadConfigurationFromAppSettings()
                 .GetCurrentClassLogger();
 
-            var builder = WebApplication.CreateBuilder(args);
-
-            builder.Logging.ClearProviders();
-            builder.Host.UseNLog();
-
-            // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(connectionString));
-            builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
-            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-                .AddRoles<IdentityRole>()
-                .AddEntityFrameworkStores<ApplicationDbContext>();
-
-            builder.Services.AddControllersWithViews();
-
-            var app = builder.Build();
-
-            // Inicjalizacja ról w bazie danych
-            using (var scope = app.Services.CreateScope())
+            try
             {
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                var builder = WebApplication.CreateBuilder(args);
 
-                string[] roleNames = { "Admin", "Opiekun", "Gość" };
+                builder.Logging.ClearProviders();
+                builder.Host.UseNLog();
 
-                foreach (var roleName in roleNames)
+                var connectionString = builder.Configuration
+                    .GetConnectionString("DefaultConnection")
+                    ?? throw new InvalidOperationException("Brak connection stringa 'DefaultConnection'.");
+
+                builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                    options.UseSqlServer(connectionString));
+                builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+                builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                 {
-                    var roleExist = await roleManager.RoleExistsAsync(roleName);
-                    if (!roleExist)
+                    //zmienic na true w przyszłości
+                    options.SignIn.RequireConfirmedAccount = false;
+                })
+                    .AddRoles<IdentityRole>()
+                    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+                builder.Services.AddControllersWithViews();
+
+                builder.Services.AddScoped<IPlantService, PlantService>();
+                builder.Services.AddScoped<PlantMapper>();
+
+                var app = builder.Build();
+
+                using (var scope = app.Services.CreateScope())
+                {
+                    var roleManager = scope.ServiceProvider
+                        .GetRequiredService<RoleManager<IdentityRole>>();
+
+                    foreach (var roleName in new[] { "Admin", "Opiekun", "Gość" })
                     {
-                        await roleManager.CreateAsync(new IdentityRole(roleName));
+                        if (!await roleManager.RoleExistsAsync(roleName))
+                            await roleManager.CreateAsync(new IdentityRole(roleName));
                     }
                 }
-            }
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseMigrationsEndPoint();
+                }
+                else
+                {
+                    app.UseExceptionHandler("/Home/Error");
+                    app.UseHsts();
+                }
+
+                app.UseHttpsRedirection();
+                app.UseStaticFiles();
+                app.UseRouting();
+                app.UseAuthorization();
+
+                app.MapStaticAssets();
+                app.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller=Home}/{action=Index}/{id?}")
+                    .WithStaticAssets();
+                app.MapRazorPages().WithStaticAssets();
+
+                app.Run();
+            }
+            catch (Exception ex)
             {
-                app.UseMigrationsEndPoint();
+                logger.Error(ex, "Aplikacja zatrzymała się z powodu nieobsłużonego wyjątku.");
+                throw;
             }
-            else
+            finally
             {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
+                LogManager.Shutdown();
             }
-
-            app.UseHttpsRedirection();
-            app.UseRouting();
-
-            app.UseAuthorization();
-
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
-            app.MapRazorPages()
-               .WithStaticAssets();
-
-
-            app.Run();
         }
     }
 }
