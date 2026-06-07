@@ -260,6 +260,9 @@ namespace FloraManager.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PassportDocumentUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("PlantSpeciesId")
                         .HasColumnType("int");
 

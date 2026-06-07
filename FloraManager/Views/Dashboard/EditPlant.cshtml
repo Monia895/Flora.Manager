@@ -2,53 +2,91 @@
     ViewData["Title"] = "Edytuj roślinę";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-secondary text-white">
-                    <h4 class="mb-0">Edytuj parametry rośliny</h4>
+<div class="container mt-4 mb-5">
+    <div class="card shadow-sm border-0 border-top border-4 border-warning">
+        <div class="card-header bg-white pt-4 pb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="text-warning mb-0"><i class="bi bi-pencil-square"></i> Edycja Paszportu Rośliny</h3>
+                    <p class="text-muted mb-0">Zaktualizuj informacje o swojej roślinie.</p>
                 </div>
-                <div class="card-body">
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <form id="editPlantForm">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h5 class="border-bottom pb-2 text-secondary">Podstawowe dane</h5>
 
-                    <div id="loading-spinner" class="text-center my-4">
-                        <div class="spinner-border text-secondary" role="status"></div>
-                        <p class="mt-2">Pobieranie danych...</p>
-                    </div>
-
-                    <form id="editPlantForm" class="d-none">
                         <div class="mb-3">
-                            <label class="form-label">Nazwa zwyczajowa *</label>
+                            <label class="form-label">Nazwa własna *</label>
                             <input type="text" class="form-control" id="CommonName" required>
                         </div>
+
                         <div class="mb-3">
-                            <label class="form-label">Nazwa łacińska</label>
-                            <input type="text" class="form-control" id="LatinName">
+                            <label class="form-label">Gatunek z encyklopedii *</label>
+                            <select class="form-select" id="PlantSpeciesId" required>
+                                <option value="">Ładowanie...</option>
+                            </select>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Lokalizacja</label>
                             <input type="text" class="form-control" id="Location">
                         </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Wymagania świetlne</label>
-                                <input type="text" class="form-control" id="LightRequirements">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Wymagania wodne</label>
-                                <input type="text" class="form-control" id="WaterRequirements">
-                            </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Data zakupu / przygarnięcia</label>
+                            <input type="date" class="form-control" id="PurchaseDate">
                         </div>
 
-                        <div id="error-message" class="alert alert-danger d-none"></div>
-
-                        <div class="d-flex justify-content-end gap-2 mt-4">
-                            <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
-                            <button type="submit" class="btn btn-success">Zapisz zmiany</button>
+                        <div class="mb-3">
+                            <label class="form-label">Stan zdrowia</label>
+                            <select class="form-select" id="HealthStatus">
+                                <option value="Doskonały">Doskonały</option>
+                                <option value="Dobry">Dobry</option>
+                                <option value="Wymaga uwagi">Wymaga uwagi</option>
+                                <option value="Chora/Kwarantanna">Chora / Kwarantanna</option>
+                            </select>
                         </div>
-                    </form>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5 class="border-bottom pb-2 text-secondary">Pielęgnacja i Dokumentacja</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Wymagania świetlne</label>
+                            <input type="text" class="form-control" id="LightReq">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Wymagania wodne</label>
+                            <input type="text" class="form-control" id="WaterReq">
+                        </div>
+
+                        <div class="mb-4 mt-4 p-3 bg-light rounded">
+                            <label class="form-label fw-bold text-success"><i class="bi bi-camera"></i> Zmień zdjęcie rośliny</label>
+                            <div id="currentImageInfo" class="mb-2 text-muted small d-none">
+                                <i class="bi bi-check-circle-fill text-success"></i> Ta roślina ma już wgrane zdjęcie. Wgraj nowe tylko, jeśli chcesz je podmienić.
+                            </div>
+                            <input type="file" class="form-control" id="PlantImage" accept="image/jpeg, image/png, image/webp">
+                        </div>
+
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <label class="form-label fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Zmień Etykietę / Dokument</label>
+                            <div id="currentDocInfo" class="mb-2 text-muted small d-none">
+                                <i class="bi bi-check-circle-fill text-success"></i> Dokumentacja jest już dołączona.
+                            </div>
+                            <input type="file" class="form-control" id="PassportDoc" accept="image/jpeg, image/png, application/pdf">
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-4">
+                    <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
+                    <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zaktualizuj Paszport</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -56,53 +94,109 @@
 @section Scripts {
     <script>
         const plantId = @ViewBag.PlantId;
+
+        let existingImageUrl = null;
+        let existingPassportUrl = null;
+
         document.addEventListener("DOMContentLoaded", async function() {
+
+            const speciesSelect = document.getElementById('PlantSpeciesId');
             try {
-                const response = await fetch(`/api/plants/${plantId}`);
-                if (!response.ok) throw new Error("Nie znaleziono rośliny.");
+                const resSpecies = await fetch('/api/species');
+                const species = await resSpecies.json();
+                speciesSelect.innerHTML = '<option value="">-- Wybierz gatunek --</option>';
+                species.forEach(s => {
+                    speciesSelect.innerHTML += `<option value="${s.id}">${s.name} ${s.latinName ? '(' + s.latinName + ')' : ''}</option>`;
+                });
+            } catch (error) { console.error("Błąd ładowania gatunków"); }
 
-                const plant = await response.json();
+            try {
+                const resPlant = await fetch(`/api/plants/${plantId}`);
+                if (!resPlant.ok) throw new Error("Błąd");
+                const plant = await resPlant.json();
 
-                document.getElementById('CommonName').value = plant.commonName || '';
-                document.getElementById('LatinName').value = plant.latinName || '';
+                document.getElementById('CommonName').value = plant.commonName;
+                document.getElementById('PlantSpeciesId').value = plant.plantSpeciesId;
                 document.getElementById('Location').value = plant.location || '';
+                document.getElementById('HealthStatus').value = plant.healthStatus || 'Dobry';
+                document.getElementById('LightReq').value = plant.lightRequirements || '';
+                document.getElementById('WaterReq').value = plant.waterRequirements || '';
 
-                document.getElementById('loading-spinner').classList.add('d-none');
-                document.getElementById('editPlantForm').classList.remove('d-none');
+                if (plant.purchaseDate) {
+                    document.getElementById('PurchaseDate').value = plant.purchaseDate.split('T')[0];
+                }
+
+                existingImageUrl = plant.imageUrl;
+                existingPassportUrl = plant.passportDocumentUrl;
+
+                if (existingImageUrl) document.getElementById('currentImageInfo').classList.remove('d-none');
+                if (existingPassportUrl) document.getElementById('currentDocInfo').classList.remove('d-none');
 
             } catch (error) {
-                document.getElementById('loading-spinner').innerHTML =
-                    `<div class="alert alert-danger shadow-sm">Błąd: ${error.message}</div>`;
+                alert("Nie udało się załadować danych rośliny.");
             }
         });
 
-        document.getElementById('editPlantForm').addEventListener('submit', async function(e) {
+        document.getElementById('editPlantForm')?.addEventListener('submit', async function(e) {
             e.preventDefault();
+            const btnSave = document.getElementById('btnSavePlant');
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Zapisywanie...';
 
-            const updateData = {
-                commonName: document.getElementById('CommonName').value,
-                latinName: document.getElementById('LatinName').value,
-                location: document.getElementById('Location').value,
-                lightRequirements: document.getElementById('LightRequirements').value,
-                waterRequirements: document.getElementById('WaterRequirements').value
+            let finalImageUrl = existingImageUrl;
+            let finalPassportUrl = existingPassportUrl;
+
+            async function uploadFile(inputId) {
+                const fileInput = document.getElementById(inputId);
+                if (fileInput.files.length > 0) {
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    try {
+                        const response = await fetch('/api/files/upload', { method: 'POST', body: formData });
+                        if (response.ok) return (await response.json()).filePath;
+                    } catch (error) { console.error("Błąd pliku:", error); }
+                }
+                return null;
+            }
+
+            const newImg = await uploadFile('PlantImage');
+            if (newImg) finalImageUrl = newImg;
+
+            const newDoc = await uploadFile('PassportDoc');
+            if (newDoc) finalPassportUrl = newDoc;
+
+            const purchaseDateVal = document.getElementById('PurchaseDate').value;
+
+            const plantData = {
+                CommonName: document.getElementById('CommonName').value,
+                PlantSpeciesId: parseInt(document.getElementById('PlantSpeciesId').value),
+                Location: document.getElementById('Location').value,
+                PurchaseDate: purchaseDateVal ? purchaseDateVal : null,
+                HealthStatus: document.getElementById('HealthStatus').value,
+                LightRequirements: document.getElementById('LightReq').value,
+                WaterRequirements: document.getElementById('WaterReq').value,
+                ImageUrl: finalImageUrl,
+                PassportDocumentUrl: finalPassportUrl
             };
 
             try {
                 const response = await fetch(`/api/plants/${plantId}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(updateData)
+                    body: JSON.stringify(plantData)
                 });
 
-                if (response.ok || response.status === 204) {
-                    window.location.href = '/Dashboard/Index';
+                if (response.ok) {
+                    alert("Paszport rośliny został zaktualizowany!");
+                    window.location.href = `/Dashboard/Details/${plantId}`;
                 } else {
-                    const errorMsg = document.getElementById('error-message');
-                    errorMsg.textContent = "Błąd podczas zapisywania zmian w bazie danych.";
-                    errorMsg.classList.remove('d-none');
+                    alert("Wystąpił błąd podczas zapisywania.");
                 }
             } catch (error) {
-                console.error('Błąd:', error);
+                console.error("Błąd:", error);
+            } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = "Zaktualizuj Paszport";
             }
         });
     </script>
