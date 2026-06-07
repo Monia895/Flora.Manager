@@ -1,63 +1,183 @@
 ﻿@{
-    ViewData["Title"] = "Panel Roślin - Katalog Gatunków";
+    ViewData["Title"] = "Encyklopedia Roślin";
 }
 
-<div class="container mt-4">
-    <div class="row align-items-center mb-4">
-        <div class="col-md-6">
-            <h2 class="text-success fw-bold"><i class="bi bi-book"></i> Encyklopedia Roślin</h2>
-            <p class="text-muted">Przeglądaj bazę gatunków i dodawaj je jednym kliknięciem do swojej kolekcji.</p>
-        </div>
-        <div class="col-md-6 text-md-end">
-            <div class="input-group">
-                <input type="text" class="form-control" placeholder="Szukaj gatunku (np. Monstera)...">
-                <button class="btn btn-success" type="button"><i class="bi bi-search"></i> Szukaj</button>
-            </div>
-
-            @if (User.IsInRole("Admin"))
-            {
-                <button class="btn btn-outline-danger mt-3 shadow-sm">+ Dodaj nowy gatunek (Admin)</button>
-            }
-        </div>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="text-success mb-0">Encyklopedia Roślin</h2>
+        <p class="text-muted mb-0">Przeglądaj bazę gatunków i dodawaj je jednym kliknięciem do swojej kolekcji.</p>
     </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <input type="text" class="form-control" style="min-width: 250px;" placeholder="Szukaj gatunku (np. Monstera)...">
+        <button class="btn btn-success">Szukaj</button>
 
-    <div class="row" id="species-container">
-        <div class="col-md-6 col-lg-3 mb-4">
-            <div class="card h-100 shadow-sm border-0 text-center overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                     class="card-img-top" alt="Monstera" style="height: 200px; object-fit: cover;">
+        @if (User.IsInRole("Admin") || User.IsInRole("Opiekun"))
+        {
+            <button class="btn btn-outline-success text-nowrap" data-bs-toggle="modal" data-bs-target="#addSpeciesModal">
+                + Dodaj nowy gatunek
+            </button>
+        }
+    </div>
+</div>
 
-                <div class="card-body">
-                    <h5 class="card-title fw-bold text-success mb-0">Monstera dziurawa</h5>
-                    <p class="card-text text-muted" style="font-style: italic; font-size: 0.9rem;">Monstera deliciosa</p>
-                    <ul class="list-unstyled text-start mt-3 mb-0" style="font-size: 0.85rem;">
-                        <li><i class="bi bi-sun text-warning"></i> Jasne stanowisko</li>
-                        <li><i class="bi bi-droplet text-info"></i> Umiarkowane</li>
-                    </ul>
-                </div>
-                <div class="card-footer bg-white border-top-0 pb-3">
-                    <button class="btn btn-sm btn-outline-success w-100"><i class="bi bi-plus-circle"></i> Dodaj do moich roślin</button>
-                </div>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="species-container">
+    <div class="col w-100 text-center text-muted p-5">
+        Ładowanie encyklopedii...
+    </div>
+</div>
+
+<div class="modal fade" id="addSpeciesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Dodaj nowy gatunek rośliny</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-        </div>
-
-        <div class="col-md-6 col-lg-3 mb-4">
-            <div class="card h-100 shadow-sm border-0 text-center overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1632207691143-643e2a9a9361?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                     class="card-img-top" alt="Zamiokulkas" style="height: 200px; object-fit: cover;">
-
-                <div class="card-body">
-                    <h5 class="card-title fw-bold text-success mb-0">Zamiokulkas</h5>
-                    <p class="card-text text-muted" style="font-style: italic; font-size: 0.9rem;">Zamioculcas zamiifolia</p>
-                    <ul class="list-unstyled text-start mt-3 mb-0" style="font-size: 0.85rem;">
-                        <li><i class="bi bi-moon text-secondary"></i> Cieniste stanowisko</li>
-                        <li><i class="bi bi-droplet text-info"></i> Bardzo rzadkie</li>
-                    </ul>
-                </div>
-                <div class="card-footer bg-white border-top-0 pb-3">
-                    <button class="btn btn-sm btn-outline-success w-100"><i class="bi bi-plus-circle"></i> Dodaj do moich roślin</button>
-                </div>
+            <div class="modal-body">
+                <form id="addSpeciesForm">
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa pospolita *</label>
+                        <input type="text" class="form-control" id="SpeciesName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa łacińska</label>
+                        <input type="text" class="form-control" id="SpeciesLatinName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wymagania świetlne</label>
+                        <input type="text" class="form-control" id="SpeciesLight">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wymagania dotyczące podlewania *</label>
+                        <input type="text" class="form-control" id="SpeciesWater" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Grafika gatunku (opcjonalnie)</label>
+                        <input type="file" class="form-control" id="SpeciesImageInput" accept="image/jpeg, image/png, image/webp">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                        <button type="submit" class="btn btn-success" id="btnSaveSpecies">Zapisz gatunek</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            await loadSpecies();
+        });
+
+        async function loadSpecies() {
+            try {
+                const response = await fetch('/api/species');
+                if (!response.ok) throw new Error("Błąd pobierania gatunków");
+
+                const speciesList = await response.json();
+                const container = document.getElementById('species-container');
+
+                if (!container) return; // Zabezpieczenie przed błędem, gdyby kontenera nie było
+
+                container.innerHTML = '';
+
+                if (speciesList.length === 0) {
+                    container.innerHTML = '<p class="text-center w-100 text-muted mt-5">Brak gatunków w bazie. Dodaj pierwszy!</p>';
+                    return;
+                }
+
+                speciesList.forEach(s => {
+                    const imgPath = s.defaultImageUrl || s.DefaultImageUrl;
+                    const imageUrl = imgPath ? imgPath : '';
+
+                    const cardHtml = `
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0">
+                                ${imageUrl ? `<img src="${imageUrl}" class="card-img-top" alt="${s.name}" style="height: 250px; object-fit: cover;">` : `<div style="height: 250px; background: #f8f9fa; display:flex; align-items:center; justify-content:center; color:#adb5bd;">Brak zdjęcia</div>`}
+                                <div class="card-body d-flex flex-column text-center">
+                                    <h5 class="card-title text-success fw-bold mb-0">${s.name}</h5>
+                                    <p class="card-text text-muted mb-3" style="font-style: italic;"><small>${s.latinName || 'Brak nazwy łacińskiej'}</small></p>
+
+                                    <div class="text-start mb-4" style="font-size: 0.9rem;">
+                                        <div>${s.lightRequirements || 'Brak danych'}</div>
+                                        <div>${s.waterRequirements || 'Brak danych'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += cardHtml;
+                });
+            } catch (error) {
+                console.error("Błąd:", error);
+                const container = document.getElementById('species-container');
+                if (container) {
+                    container.innerHTML = '<p class="text-danger w-100 text-center">Nie udało się załadować encyklopedii.</p>';
+                }
+            }
+        }
+
+        document.getElementById('addSpeciesForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btnSave = document.getElementById('btnSaveSpecies');
+            btnSave.disabled = true;
+            btnSave.textContent = "Zapisywanie...";
+
+            let uploadedImageUrl = null;
+            const fileInput = document.getElementById('SpeciesImageInput');
+
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+
+                try {
+                    const uploadResponse = await fetch('/api/files/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (uploadResponse.ok) {
+                        const uploadResult = await uploadResponse.json();
+                        uploadedImageUrl = uploadResult.filePath;
+                    } else {
+                        alert("Błąd podczas przesyłania grafiki.");
+                    }
+                } catch (error) {
+                    console.error("Błąd pliku:", error);
+                }
+            }
+
+            const speciesData = {
+                Name: document.getElementById('SpeciesName').value,
+                LatinName: document.getElementById('SpeciesLatinName').value,
+                LightRequirements: document.getElementById('SpeciesLight').value,
+                WaterRequirements: document.getElementById('SpeciesWater').value,
+                DefaultImageUrl: uploadedImageUrl
+            };
+
+            try {
+                const response = await fetch('/api/plantspecies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(speciesData)
+                });
+
+                if (response.ok) {
+                    const modalElement = document.getElementById('addSpeciesModal');
+                    bootstrap.Modal.getInstance(modalElement).hide();
+                    location.reload();
+                } else {
+                    alert("Błąd serwera. Sprawdź, czy masz uprawnienia (Opiekun/Admin).");
+                }
+            } catch (error) {
+                console.error("Błąd:", error);
+            } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = "Zapisz gatunek";
+            }
+        });
+    </script>
+}

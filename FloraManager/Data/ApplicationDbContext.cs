@@ -21,12 +21,16 @@ namespace FloraManager.Data
 
             public DbSet<TaskProduct> TaskProducts { get; set; }
 
-            protected override void OnModelCreating(ModelBuilder builder)
-            {
-                base.OnModelCreating(builder);
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
 
-                builder.Entity<TaskProduct>()
-                    .HasKey(tp => new { tp.CareTaskId, tp.CareProductId });
-            }
+            builder.Entity<TaskProduct>()
+                .HasKey(tp => new { tp.CareTaskId, tp.CareProductId });
+
+            builder.Entity<CareProduct>().Property(p => p.PricePerUnit).HasPrecision(18, 2);
+            builder.Entity<TaskProduct>().Property(t => t.Cost).HasPrecision(18, 2);
+            builder.Entity<TaskProduct>().Property(t => t.Quantity).HasPrecision(18, 2);
+        }
     }
 }

@@ -21,6 +21,9 @@
                             <select class="form-select" id="PlantSpeciesId" required>
                                 <option value="">Ładowanie dostępnych gatunków...</option>
                             </select>
+                            <button type="button" class="btn btn-outline-success btn-sm mt-1" data-bs-toggle="modal" data-bs-target="#addSpeciesModal">
+                                + Dodaj nowy gatunek
+                            </button>
                         </div>
 
                         <div class="mb-3">
@@ -36,6 +39,45 @@
                         </div>
                     </form>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addSpeciesModal" tabindex="-1" aria-labelledby="addSpeciesModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addSpeciesModalLabel">Dodaj nowy gatunek rośliny</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addSpeciesForm">
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa pospolita *</label>
+                        <input type="text" class="form-control" id="SpeciesName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa łacińska</label>
+                        <input type="text" class="form-control" id="SpeciesLatinName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wymagania świetlne</label>
+                        <input type="text" class="form-control" id="SpeciesLight">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wymagania dotyczące podlewania *</label>
+                        <input type="text" class="form-control" id="SpeciesWater" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Grafika gatunku (opcjonalnie)</label>
+                        <input type="file" class="form-control" id="SpeciesImageInput" accept="image/jpeg, image/png, image/webp">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                        <button type="submit" class="btn btn-success" id="btnSaveSpecies">Zapisz gatunek</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -66,6 +108,7 @@
                 location: document.getElementById('Location').value,
                 plantSpeciesId: parseInt(document.getElementById('PlantSpeciesId').value)
             };
+            console.log("Wysyłam roślinę z gatunkiem ID:", plantData.plantSpeciesId);
 
             try {
                 const response = await fetch('/api/plants', {
@@ -82,6 +125,79 @@
                 }
             } catch (error) {
                 console.error('Błąd:', error);
+            }
+        });
+
+                document.getElementById('addSpeciesForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btnSave = document.getElementById('btnSaveSpecies');
+            btnSave.disabled = true;
+            btnSave.textContent = "Zapisywanie...";
+
+            let uploadedImageUrl = null;
+            const fileInput = document.getElementById('SpeciesImageInput');
+
+            // 1. Obsługa opcjonalnego wgrywania pliku graficznego przez Twój FilesController
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+
+                try {
+                    const uploadResponse = await fetch('/api/files/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (uploadResponse.ok) {
+                        const uploadResult = await uploadResponse.json();
+                        uploadedImageUrl = uploadResult.filePath; // Pobieramy wygenerowaną ścieżkę pliku
+                    } else {
+                        alert("Nie udało się przesłać grafiki, ale spróbujemy zapisać dane tekstowe.");
+                    }
+                } catch (uploadError) {
+                    console.error("Błąd przesyłania pliku:", uploadError);
+                }
+            }
+
+            // 2. Przygotowanie struktury DTO dla bazy danych
+            const speciesData = {
+                Name: document.getElementById('SpeciesName').value,
+                LatinName: document.getElementById('SpeciesLatinName').value,
+                LightRequirements: document.getElementById('SpeciesLight').value,
+                WaterRequirements: document.getElementById('SpeciesWater').value,
+                ImageUrl: uploadedImageUrl
+            };
+
+            // 3. Wysłanie danych do nowo utworzonego API
+            try {
+                const response = await fetch('/api/plantspecies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(speciesData)
+                });
+
+                if (response.ok) {
+                    alert("Nowy gatunek został dodany!");
+
+                    // Zamknięcie okienka modalnego
+                    const modalElement = document.getElementById('addSpeciesModal');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    modalInstance.hide();
+
+                    document.getElementById('addSpeciesForm').reset();
+
+                    // Odświeżenie strony, aby nowo dodany gatunek pojawił się na liście wyboru roślinki
+                    location.reload();
+                } else {
+                    alert("Błąd serwera podczas zapisywania gatunku.");
+                }
+            } catch (error) {
+                console.error("Błąd zapisu:", error);
+                alert("Wystąpił nieoczekiwany błąd komunikacji z bazą.");
+            } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = "Zapisyzenie";
             }
         });
     </script>

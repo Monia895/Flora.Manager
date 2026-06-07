@@ -271,12 +271,17 @@
             document.getElementById('addTaskForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
 
+                // Zmiana: Używamy PascalCase (wielkie litery), aby idealnie trafić w model C#
+                // oraz wymuszamy typ int dla PlantId
                 const taskData = {
-                    title: document.getElementById('TaskTitle').value,
-                    description: document.getElementById('TaskDescription').value,
-                    scheduledDate: document.getElementById('TaskDate').value,
-                    plantId: plantId
+                    Title: document.getElementById('TaskTitle').value,
+                    Description: document.getElementById('TaskDescription').value,
+                    ScheduledDate: document.getElementById('TaskDate').value,
+                    PlantId: parseInt(plantId)
                 };
+
+                // Opcjonalnie: log do sprawdzenia w konsoli (F12) czy PlantId ma wartość
+                console.log("Wysyłane dane:", taskData);
 
                 try {
                     const response = await fetch('/api/caretasks', {
