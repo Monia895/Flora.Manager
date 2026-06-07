@@ -8,8 +8,13 @@
         <p class="text-muted mb-0">Przeglądaj bazę gatunków i dodawaj je jednym kliknięciem do swojej kolekcji.</p>
     </div>
     <div class="d-flex gap-2 align-items-center flex-wrap">
-        <input type="text" class="form-control" style="min-width: 250px;" placeholder="Szukaj gatunku (np. Monstera)...">
-        <button class="btn btn-success">Szukaj</button>
+        <select id="searchCriteria" class="form-select" style="width: auto;">
+            <option value="all">Wszystko (Pospolita/Łacińska)</option>
+            <option value="common">Nazwa pospolita</option>
+            <option value="latin">Nazwa łacińska</option>
+        </select>
+
+        <input type="text" id="searchSpeciesInput" class="form-control" style="min-width: 250px;" placeholder="Szukaj gatunku (np. mon)...">
 
         @if (User.IsInRole("Admin") || User.IsInRole("Opiekun"))
         {
@@ -65,10 +70,79 @@
     </div>
 </div>
 
+<div class="modal fade" id="editSpeciesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">Edytuj gatunek</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editSpeciesForm">
+                    <input type="hidden" id="EditSpeciesId">
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa pospolita *</label>
+                        <input type="text" class="form-control" id="EditSpeciesName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa łacińska</label>
+                        <input type="text" class="form-control" id="EditSpeciesLatinName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wymagania świetlne</label>
+                        <input type="text" class="form-control" id="EditSpeciesLight">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wymagania dotyczące podlewania *</label>
+                        <input type="text" class="form-control" id="EditSpeciesWater" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Zmień grafikę (opcjonalnie)</label>
+                        <input type="file" class="form-control" id="EditSpeciesImageInput" accept="image/jpeg, image/png, image/webp">
+                        <small class="text-muted">Pozostaw puste, aby zachować obecne zdjęcie.</small>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                        <button type="submit" class="btn btn-warning" id="btnUpdateSpecies">Zaktualizuj</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
+        // SPRAWDZANIE ROLI: Serwer C# wstrzykuje tu 'true' lub 'false' w zależności od uprawnień
+        const isAdmin = @User.IsInRole("Admin").ToString().ToLower();
+
+        let allSpecies = [];
+        let currentEditImageUrl = null; // Przechowuje dotychczasowe zdjęcie podczas edycji
+
         document.addEventListener("DOMContentLoaded", async function() {
             await loadSpecies();
+
+            const searchInput = document.getElementById('searchSpeciesInput');
+            const searchCriteria = document.getElementById('searchCriteria');
+
+            function triggerSearch() {
+                const term = searchInput.value.toLowerCase();
+                const criteria = searchCriteria.value;
+
+                const filtered = allSpecies.filter(s => {
+                    const nameMatch = s.name && s.name.toLowerCase().includes(term);
+                    const latinMatch = s.latinName && s.latinName.toLowerCase().includes(term);
+
+                    if (criteria === 'common') return nameMatch;
+                    if (criteria === 'latin') return latinMatch;
+                    return nameMatch || latinMatch;
+                });
+
+                renderSpecies(filtered);
+            }
+
+            if (searchInput) searchInput.addEventListener('input', triggerSearch);
+            if (searchCriteria) searchCriteria.addEventListener('change', triggerSearch);
         });
 
         async function loadSpecies() {
@@ -76,39 +150,15 @@
                 const response = await fetch('/api/species');
                 if (!response.ok) throw new Error("Błąd pobierania gatunków");
 
-                const speciesList = await response.json();
-                const container = document.getElementById('species-container');
+                allSpecies = await response.json();
 
-                if (!container) return; 
-                container.innerHTML = '';
-
-                if (speciesList.length === 0) {
-                    container.innerHTML = '<p class="text-center w-100 text-muted mt-5">Brak gatunków w bazie. Dodaj pierwszy!</p>';
-                    return;
+                // Uruchamiamy triggerSearch zamiast renderSpecies, aby zachować filtr po edycji
+                const searchInput = document.getElementById('searchSpeciesInput');
+                if (searchInput && searchInput.value) {
+                    searchInput.dispatchEvent(new Event('input'));
+                } else {
+                    renderSpecies(allSpecies);
                 }
-
-                speciesList.forEach(s => {
-                    const imgPath = s.defaultImageUrl || s.DefaultImageUrl;
-                    const imageUrl = imgPath ? imgPath : '';
-
-                    const cardHtml = `
-                        <div class="col">
-                            <div class="card h-100 shadow-sm border-0">
-                                ${imageUrl ? `<img src="${imageUrl}" class="card-img-top" alt="${s.name}" style="height: 250px; object-fit: cover;">` : `<div style="height: 250px; background: #f8f9fa; display:flex; align-items:center; justify-content:center; color:#adb5bd;">Brak zdjęcia</div>`}
-                                <div class="card-body d-flex flex-column text-center">
-                                    <h5 class="card-title text-success fw-bold mb-0">${s.name}</h5>
-                                    <p class="card-text text-muted mb-3" style="font-style: italic;"><small>${s.latinName || 'Brak nazwy łacińskiej'}</small></p>
-
-                                    <div class="text-start mb-4" style="font-size: 0.9rem;">
-                                        <div>${s.lightRequirements || 'Brak danych'}</div>
-                                        <div>${s.waterRequirements || 'Brak danych'}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    container.innerHTML += cardHtml;
-                });
             } catch (error) {
                 console.error("Błąd:", error);
                 const container = document.getElementById('species-container');
@@ -118,9 +168,50 @@
             }
         }
 
+        function renderSpecies(list) {
+            const container = document.getElementById('species-container');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = '<p class="text-center w-100 text-muted mt-5">Brak gatunków spełniających kryteria wyszukiwania.</p>';
+                return;
+            }
+
+            list.forEach(s => {
+                const imgPath = s.defaultImageUrl || s.DefaultImageUrl;
+                const imageUrl = imgPath ? imgPath : '';
+
+                // Generowanie przycisku "Edytuj" TYLKO dla Admina
+                const editButtonHtml = isAdmin
+                    ? `<button class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 shadow-sm" onclick="openEditModal(${s.id})" style="opacity: 0.8;"><i class="bi bi-pencil-fill text-warning"></i> Edytuj</button>`
+                    : '';
+
+                const cardHtml = `
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative">
+                            ${editButtonHtml}
+                            ${imageUrl ? `<img src="${imageUrl}" class="card-img-top" alt="${s.name}" style="height: 250px; object-fit: cover;">` : `<div style="height: 250px; background: #f8f9fa; display:flex; align-items:center; justify-content:center; color:#adb5bd;">Brak zdjęcia</div>`}
+                            <div class="card-body d-flex flex-column text-center">
+                                <h5 class="card-title text-success fw-bold mb-0">${s.name}</h5>
+                                <p class="card-text text-muted mb-3" style="font-style: italic;"><small>${s.latinName || 'Brak nazwy łacińskiej'}</small></p>
+
+                                <div class="text-start mb-4" style="font-size: 0.9rem;">
+                                    <div>${s.lightRequirements || 'Brak danych'}</div>
+                                    <div>${s.waterRequirements || 'Brak danych'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // --- FUNKCJE DODAWANIA (BEZ ZMIAN) ---
         document.getElementById('addSpeciesForm')?.addEventListener('submit', async function(e) {
             e.preventDefault();
-
             const btnSave = document.getElementById('btnSaveSpecies');
             btnSave.disabled = true;
             btnSave.textContent = "Zapisywanie...";
@@ -131,22 +222,12 @@
             if (fileInput.files.length > 0) {
                 const formData = new FormData();
                 formData.append('file', fileInput.files[0]);
-
                 try {
-                    const uploadResponse = await fetch('/api/files/upload', {
-                        method: 'POST',
-                        body: formData
-                    });
-
+                    const uploadResponse = await fetch('/api/files/upload', { method: 'POST', body: formData });
                     if (uploadResponse.ok) {
-                        const uploadResult = await uploadResponse.json();
-                        uploadedImageUrl = uploadResult.filePath;
-                    } else {
-                        alert("Błąd podczas przesyłania grafiki.");
+                        uploadedImageUrl = (await uploadResponse.json()).filePath;
                     }
-                } catch (error) {
-                    console.error("Błąd pliku:", error);
-                }
+                } catch (error) { console.error("Błąd pliku:", error); }
             }
 
             const speciesData = {
@@ -163,19 +244,88 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(speciesData)
                 });
-
                 if (response.ok) {
-                    const modalElement = document.getElementById('addSpeciesModal');
-                    bootstrap.Modal.getInstance(modalElement).hide();
-                    location.reload();
+                    bootstrap.Modal.getInstance(document.getElementById('addSpeciesModal')).hide();
+                    document.getElementById('addSpeciesForm').reset();
+                    await loadSpecies();
                 } else {
-                    alert("Błąd serwera. Sprawdź, czy masz uprawnienia (Opiekun/Admin).");
+                    alert("Błąd serwera.");
                 }
             } catch (error) {
                 console.error("Błąd:", error);
             } finally {
                 btnSave.disabled = false;
                 btnSave.textContent = "Zapisz gatunek";
+            }
+        });
+
+        // --- NOWE FUNKCJE: EDYCJA GATUNKU ---
+
+        // 1. Otwieranie modala edycji i ładowanie danych
+        function openEditModal(id) {
+            const species = allSpecies.find(s => s.id === id);
+            if (!species) return;
+
+            document.getElementById('EditSpeciesId').value = species.id;
+            document.getElementById('EditSpeciesName').value = species.name || '';
+            document.getElementById('EditSpeciesLatinName').value = species.latinName || '';
+            document.getElementById('EditSpeciesLight').value = species.lightRequirements || '';
+            document.getElementById('EditSpeciesWater').value = species.waterRequirements || '';
+            document.getElementById('EditSpeciesImageInput').value = ''; // Czyścimy pole pliku
+
+            currentEditImageUrl = species.defaultImageUrl || species.DefaultImageUrl; // Zapamiętujemy stare zdjęcie
+
+            new bootstrap.Modal(document.getElementById('editSpeciesModal')).show();
+        }
+
+        // 2. Wysyłanie zaktualizowanych danych
+        document.getElementById('editSpeciesForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btnUpdate = document.getElementById('btnUpdateSpecies');
+            btnUpdate.disabled = true;
+            btnUpdate.textContent = "Aktualizowanie...";
+
+            const id = document.getElementById('EditSpeciesId').value;
+            let finalImageUrl = currentEditImageUrl; // Domyślnie zostawiamy stare zdjęcie
+            const fileInput = document.getElementById('EditSpeciesImageInput');
+
+            // Jeśli wybrano nowe zdjęcie, wgrywamy je
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                try {
+                    const uploadResponse = await fetch('/api/files/upload', { method: 'POST', body: formData });
+                    if (uploadResponse.ok) {
+                        finalImageUrl = (await uploadResponse.json()).filePath;
+                    }
+                } catch (error) { console.error("Błąd nowego pliku:", error); }
+            }
+
+            const updateData = {
+                Name: document.getElementById('EditSpeciesName').value,
+                LatinName: document.getElementById('EditSpeciesLatinName').value,
+                LightRequirements: document.getElementById('EditSpeciesLight').value,
+                WaterRequirements: document.getElementById('EditSpeciesWater').value,
+                DefaultImageUrl: finalImageUrl
+            };
+
+            try {
+                const response = await fetch(`/api/plantspecies/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updateData)
+                });
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('editSpeciesModal')).hide();
+                    await loadSpecies(); // Odświeżamy listę bez przeładowywania strony
+                } else {
+                    alert("Nie masz uprawnień do edycji lub wystąpił błąd bazy.");
+                }
+            } catch (error) {
+                console.error("Błąd edycji:", error);
+            } finally {
+                btnUpdate.disabled = false;
+                btnUpdate.textContent = "Zaktualizuj";
             }
         });
     </script>

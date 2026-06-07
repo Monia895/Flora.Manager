@@ -40,5 +40,31 @@ namespace FloraManager.Controllers
 
             return Ok(species);
         }
+
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] UpdatePlantSpeciesDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var species = await _context.PlantSpecies.FindAsync(id);
+            if (species == null)
+            {
+                return NotFound();
+            }
+
+            species.Name = dto.Name;
+            species.LatinName = dto.LatinName;
+            species.LightRequirements = dto.LightRequirements;
+            species.WaterRequirements = dto.WaterRequirements;
+            species.DefaultImageUrl = dto.DefaultImageUrl;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
     }
 }
