@@ -1,10 +1,12 @@
 using FloraManager.Data;
 using FloraManager.Mappers;
+using FloraManager.Models;
 using FloraManager.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NLog;
 using NLog.Web;
+using QuestPDF.Infrastructure;
 
 namespace FloraManager
 {
@@ -34,18 +36,20 @@ namespace FloraManager
 
                 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                 {
-                    //zmienic na true w przyszłości jeżeli chcemy żeby potwierdzenie maila bylo konieczne
                     options.SignIn.RequireConfirmedAccount = false;
                 })
                     .AddRoles<IdentityRole>()
                     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+                builder.Services.Configure<EmailSettings>(
+                    builder.Configuration.GetSection("EmailSettings"));
 
                 builder.Services.AddControllersWithViews();
 
                 builder.Services.AddEndpointsApiExplorer();
                 builder.Services.AddSwaggerGen();
 
-                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+                QuestPDF.Settings.License = LicenseType.Community;
 
                 builder.Services.AddScoped<IReportService, ReportService>();
                 builder.Services.AddScoped<IPlantService, PlantService>();
@@ -53,6 +57,8 @@ namespace FloraManager
                 builder.Services.AddScoped<FloraManager.Mappers.PlantSpeciesMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.CareTaskMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.CareProductMapper>();
+
+                builder.Services.AddHostedService<UpcomingTasksReportBackgroundService>();
 
                 var app = builder.Build();
 
@@ -76,30 +82,31 @@ namespace FloraManager
                     app.UseMigrationsEndPoint();
                 }
                 else
+                {
                     app.UseExceptionHandler("/Home/Error");
-                app.UseHsts();
-            }
+                    app.UseHsts();
+                }
 
                 app.UseHttpsRedirection();
-            app.UseStaticFiles();
-            app.UseRouting();
-            app.UseAuthorization();
+                app.UseStaticFiles();
+                app.UseRouting();
+                app.UseAuthorization();
 
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseSwagger();
+                    app.UseSwaggerUI();
+                }
+
+                app.MapStaticAssets();
+                app.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller=Home}/{action=Index}/{id?}")
+                    .WithStaticAssets();
+                app.MapRazorPages().WithStaticAssets();
+
+                app.Run();
             }
-
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
-            app.MapRazorPages().WithStaticAssets();
-
-            app.Run();
-        }
             catch (Exception ex)
             {
                 logger.Error(ex, "Aplikacja zatrzymała się z powodu nieobsłużonego wyjątku.");
