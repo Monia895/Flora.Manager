@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NLog;
 using NLog.Web;
+using QuestPDF.Infrastructure;
+
 
 namespace FloraManager
 {
@@ -43,6 +45,10 @@ namespace FloraManager
 
                 builder.Services.AddScoped<IPlantService, PlantService>();
                 builder.Services.AddScoped<PlantMapper>();
+
+                QuestPDF.Settings.License = LicenseType.Community;
+
+                builder.Services.AddScoped<IReportService, ReportService>();
 
                 var app = builder.Build();
 
