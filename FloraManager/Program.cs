@@ -44,9 +44,10 @@ namespace FloraManager
 
                 builder.Services.AddEndpointsApiExplorer();
                 builder.Services.AddSwaggerGen();
-                builder.Services.AddScoped<IReportService, ReportService>();
+
                 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
+                builder.Services.AddScoped<IReportService, ReportService>();
                 builder.Services.AddScoped<IPlantService, PlantService>();
                 builder.Services.AddScoped<FloraManager.Mappers.PlantMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.PlantSpeciesMapper>();
@@ -75,31 +76,30 @@ namespace FloraManager
                     app.UseMigrationsEndPoint();
                 }
                 else
-                {
                     app.UseExceptionHandler("/Home/Error");
-                    app.UseHsts();
-                }
+                app.UseHsts();
+            }
 
                 app.UseHttpsRedirection();
-                app.UseStaticFiles();
-                app.UseRouting();
-                app.UseAuthorization();
+            app.UseStaticFiles();
+            app.UseRouting();
+            app.UseAuthorization();
 
-                if (app.Environment.IsDevelopment())
-                {
-                    app.UseSwagger();
-                    app.UseSwaggerUI();
-                }
-
-                app.MapStaticAssets();
-                app.MapControllerRoute(
-                    name: "default",
-                    pattern: "{controller=Home}/{action=Index}/{id?}")
-                    .WithStaticAssets();
-                app.MapRazorPages().WithStaticAssets();
-
-                app.Run();
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
+
+            app.MapStaticAssets();
+            app.MapControllerRoute(
+                name: "default",
+                pattern: "{controller=Home}/{action=Index}/{id?}")
+                .WithStaticAssets();
+            app.MapRazorPages().WithStaticAssets();
+
+            app.Run();
+        }
             catch (Exception ex)
             {
                 logger.Error(ex, "Aplikacja zatrzymała się z powodu nieobsłużonego wyjątku.");
