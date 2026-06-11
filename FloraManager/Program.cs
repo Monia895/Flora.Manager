@@ -1,5 +1,6 @@
 using FloraManager.Data;
 using FloraManager.Mappers;
+using FloraManager.Models;
 using FloraManager.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -41,10 +42,15 @@ namespace FloraManager
                     .AddRoles<IdentityRole>()
                     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+                builder.Services.Configure<EmailSettings>(
+                    builder.Configuration.GetSection("EmailSettings"));
+
                 builder.Services.AddControllersWithViews();
 
                 builder.Services.AddScoped<IPlantService, PlantService>();
                 builder.Services.AddScoped<PlantMapper>();
+
+                builder.Services.AddHostedService<UpcomingTasksReportBackgroundService>();
 
                 QuestPDF.Settings.License = LicenseType.Community;
 
