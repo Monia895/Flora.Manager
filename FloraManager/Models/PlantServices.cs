@@ -44,7 +44,6 @@ namespace FloraManager.Services
 
         public async Task UpdatePlantAsync(Plant plant)
         {
-            plant.PlantSpecies = null;
 
             if (plant.PlantSpeciesId == 0)
             {

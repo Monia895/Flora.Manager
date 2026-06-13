@@ -70,6 +70,7 @@ namespace FloraManager.Controllers
             }
 
             _mapper.UpdatePlantFromDto(updateDto, existingPlant);
+            existingPlant.IsActive = true;
             await _plantService.UpdatePlantAsync(existingPlant);
             return NoContent();
         }

@@ -84,7 +84,7 @@
 
                 <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-4">
                     <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
-                    <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zaktualizuj Paszport</button>
+                    <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zapisz zmiany</button>
                 </div>
             </form>
         </div>
@@ -176,7 +176,8 @@
                 LightRequirements: document.getElementById('LightReq').value,
                 WaterRequirements: document.getElementById('WaterReq').value,
                 ImageUrl: finalImageUrl,
-                PassportDocumentUrl: finalPassportUrl
+                PassportDocumentUrl: finalPassportUrl,
+                IsActive: true
             };
 
             try {
@@ -196,7 +197,7 @@
                 console.error("Błąd:", error);
             } finally {
                 btnSave.disabled = false;
-                btnSave.textContent = "Zaktualizuj Paszport";
+                btnSave.textContent = "Zapisz zmiany";
             }
         });
     </script>
