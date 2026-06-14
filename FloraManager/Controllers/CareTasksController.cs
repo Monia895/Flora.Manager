@@ -78,5 +78,28 @@ namespace FloraManager.Controllers
 
             return NoContent();
         }
+
+        [HttpGet("upcoming")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetUpcoming()
+        {
+            var today = DateTime.Today;
+            var upcoming = await _context.CareTasks
+                .Include(t => t.Plant)
+                .Where(t => t.ScheduledDate.Date >= today &&
+                            t.Status == FloraManager.Models.TaskStatus.Planned)
+                .OrderBy(t => t.ScheduledDate)
+                .Select(t => new CareTaskDto
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    Description = t.Description,
+                    Status = t.Status.ToString(),
+                    ScheduledDate = t.ScheduledDate
+                })
+                .ToListAsync();
+
+            return Ok(upcoming);
+        }
     }
 }

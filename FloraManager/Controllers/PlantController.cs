@@ -87,5 +87,14 @@ namespace FloraManager.Controllers
             await _plantService.DeletePlantAsync(id);
             return NoContent();
         }
+
+        [HttpGet("today")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetToday()
+        {
+            var plants = await _plantService.GetAllActivePlantsAsync();
+            var dtos = plants.Select(p => _mapper.PlantToPlantDto(p));
+            return Ok(dtos);
+        }
     }
 }

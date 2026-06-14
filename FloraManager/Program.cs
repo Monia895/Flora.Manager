@@ -42,6 +42,11 @@ namespace FloraManager
 
                 builder.Services.AddControllersWithViews();
 
+                builder.Services.AddEndpointsApiExplorer();
+                builder.Services.AddSwaggerGen();
+                builder.Services.AddScoped<IReportService, ReportService>();
+                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
                 builder.Services.AddScoped<IPlantService, PlantService>();
                 builder.Services.AddScoped<FloraManager.Mappers.PlantMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.PlantSpeciesMapper>();
@@ -79,6 +84,12 @@ namespace FloraManager
                 app.UseStaticFiles();
                 app.UseRouting();
                 app.UseAuthorization();
+
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseSwagger();
+                    app.UseSwaggerUI();
+                }
 
                 app.MapStaticAssets();
                 app.MapControllerRoute(
