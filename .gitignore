@@ -483,3 +483,9 @@ $RECYCLE.BIN/
 
 # Ignorowanie wgranych plików użytkowników (zdjęcia roślin itp.)
 **/uploads/
+
+# --- Ignorowane pliki wgrywane przez użytkowników ---
+**/wwwroot/images/*
+**/wwwroot/uploads/documents/*
+!**/wwwroot/uploads/images/.gitkeep
+!**/wwwroot/uploads/documents/.gitkeep

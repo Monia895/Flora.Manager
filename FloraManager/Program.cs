@@ -33,7 +33,7 @@ namespace FloraManager
 
                 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                 {
-                    //zmienic na true w przyszłości
+                    //zmienic na true w przyszłości jeżeli chcemy żeby potwierdzenie maila bylo konieczne
                     options.SignIn.RequireConfirmedAccount = false;
                 })
                     .AddRoles<IdentityRole>()
@@ -42,7 +42,10 @@ namespace FloraManager
                 builder.Services.AddControllersWithViews();
 
                 builder.Services.AddScoped<IPlantService, PlantService>();
-                builder.Services.AddScoped<PlantMapper>();
+                builder.Services.AddScoped<FloraManager.Mappers.PlantMapper>();
+                builder.Services.AddScoped<FloraManager.Mappers.PlantSpeciesMapper>();
+                builder.Services.AddScoped<FloraManager.Mappers.CareTaskMapper>();
+                builder.Services.AddScoped<FloraManager.Mappers.CareProductMapper>();
 
                 var app = builder.Build();
 

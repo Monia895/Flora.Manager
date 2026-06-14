@@ -39,6 +39,19 @@
                         <li class="list-group-item px-0">
                             <strong><i class="bi bi-heart-fill text-success"></i> Status:</strong> <span id="detail-status"></span>
                         </li>
+                        <li class="list-group-item px-0">
+                            <strong><i class="bi bi-calendar-date text-primary"></i> Data dołączenia:</strong> <span id="detail-purchase-date"></span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong><i class="bi bi-brightness-high text-warning"></i> Światło:</strong> <span id="detail-light"></span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <strong><i class="bi bi-droplet text-info"></i> Podlewanie:</strong> <span id="detail-water"></span>
+                        </li>
+                        <li class="list-group-item px-0 d-none" id="passport-container">
+                            <strong><i class="bi bi-file-earmark-text text-secondary"></i> Dokumentacja:</strong>
+                            <a id="detail-passport-link" href="#" target="_blank" class="btn btn-sm btn-outline-secondary ms-2"><i class="bi bi-box-arrow-up-right"></i> Zobacz plik</a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -116,6 +129,24 @@
                 document.getElementById('detail-location').textContent = currentPlant.location || 'Nie ustawiono';
                 document.getElementById('detail-status').textContent = currentPlant.healthStatus || 'Nieznany';
 
+                document.getElementById('detail-light').textContent = currentPlant.lightRequirements || 'Brak danych';
+                document.getElementById('detail-water').textContent = currentPlant.waterRequirements || 'Brak danych';
+
+                if (currentPlant.purchaseDate) {
+                    const dateObj = new Date(currentPlant.purchaseDate);
+                    document.getElementById('detail-purchase-date').textContent = dateObj.toLocaleDateString();
+                } else {
+                    document.getElementById('detail-purchase-date').textContent = 'Brak danych';
+                }
+
+                const passportContainer = document.getElementById('passport-container');
+                if (currentPlant.passportDocumentUrl) {
+                    document.getElementById('detail-passport-link').href = currentPlant.passportDocumentUrl;
+                    passportContainer.classList.remove('d-none');
+                } else {
+                    passportContainer.classList.add('d-none');
+                }
+
                 if (currentPlant.imageUrl) {
                     document.getElementById('plant-image-display').src = currentPlant.imageUrl;
                     document.getElementById('image-container').classList.remove('d-none');
@@ -123,7 +154,7 @@
                 }
             } catch (error) {
                 document.getElementById('plant-title').textContent = "Błąd ładowania";
-                console.error("Błąd:", error);
+                console.error("Błąd ładowania rośliny:", error);
             }
         }
 
@@ -272,11 +303,13 @@
                 e.preventDefault();
 
                 const taskData = {
-                    title: document.getElementById('TaskTitle').value,
-                    description: document.getElementById('TaskDescription').value,
-                    scheduledDate: document.getElementById('TaskDate').value,
-                    plantId: plantId
+                    Title: document.getElementById('TaskTitle').value,
+                    Description: document.getElementById('TaskDescription').value,
+                    ScheduledDate: document.getElementById('TaskDate').value,
+                    PlantId: parseInt(plantId)
                 };
+
+                console.log("Wysyłane dane:", taskData);
 
                 try {
                     const response = await fetch('/api/caretasks', {

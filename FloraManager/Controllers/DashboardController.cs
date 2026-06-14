@@ -11,14 +11,12 @@ namespace FloraManager.Controllers
             return View();
         }
 
-        // Zwraca widok formularza dodawania rośliny
         [Authorize(Roles = "Admin,Opiekun")]
         public IActionResult CreatePlant()
         {
             return View();
         }
 
-        // Zwraca widok formularza edycji rośliny
         [Authorize(Roles = "Admin,Opiekun")]
         public IActionResult EditPlant(int id)
         {
@@ -26,7 +24,6 @@ namespace FloraManager.Controllers
             return View();
         }
 
-        // Zwraca widok szczegółów rośliny
         [Authorize]
         public IActionResult Details(int id)
         {

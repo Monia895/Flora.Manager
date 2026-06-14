@@ -40,10 +40,9 @@ namespace FloraManager.Models
 
         [MaxLength(500)]
         public string? Description { get; set; }
+        public string? PassportDocumentUrl { get; set; }
 
         public bool IsActive { get; set; } = true;
-
-        // Nawigacja
         public ICollection<CareTask> CareTasks { get; set; } = new List<CareTask>();
         public ICollection<ObservationNote> ObservationNotes { get; set; } = new List<ObservationNote>();
     }

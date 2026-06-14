@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using NLog;
 
 namespace FloraManager.Controllers
 {
@@ -10,46 +8,36 @@ namespace FloraManager.Controllers
     [Authorize]
     public class FilesController : ControllerBase
     {
-        private readonly IWebHostEnvironment _env;
-        private readonly ILogger<FilesController> _logger;
+        private readonly IWebHostEnvironment _environment;
 
-        private static readonly string[] AllowedTypes =
-           ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-        private const long MaxBytes = 5 * 1024 * 1024;
-
-        public FilesController(IWebHostEnvironment env, ILogger<FilesController> logger)
+        public FilesController(IWebHostEnvironment environment)
         {
-            _env = env;
-            _logger = logger;
+            _environment = environment;
         }
 
         [HttpPost("upload")]
-        public async Task<IActionResult> UploadFile(IFormFile? file)
+        public async Task<IActionResult> UploadImage(IFormFile file)
         {
             if (file == null || file.Length == 0)
+            {
                 return BadRequest("Nie wybrano pliku.");
+            }
 
-            if (file.Length > MaxBytes)
-                return BadRequest("Plik przekracza limit 5 MB.");
+            var uploadsFolder = Path.Combine(_environment.WebRootPath, "images");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
 
-            if (!AllowedTypes.Contains(file.ContentType))
-                return BadRequest($"Niedozwolony typ pliku: {file.ContentType}.");
-
-            var subfolder = file.ContentType.StartsWith("image/") ? "images" : "documents";
-            var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", subfolder);
-            Directory.CreateDirectory(uploadsFolder);
-
-            var ext = Path.GetExtension(file.FileName);
-            var uniqueFileName = $"{Guid.NewGuid()}{ext}";
+            var uniqueFileName = Guid.NewGuid().ToString() + "_" + file.FileName;
             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-            await using var stream = new FileStream(filePath, FileMode.Create);
-            await file.CopyToAsync(stream);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
 
-            var url = $"/uploads/{subfolder}/{uniqueFileName}";
-            _logger.LogInformation("Uploaded file: {Url}", url);
-
-            return Ok(new { filePath = url });
+            return Ok(new { filePath = "/images/" + uniqueFileName });
         }
     }
 }

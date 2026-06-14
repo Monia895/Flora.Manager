@@ -1,0 +1,194 @@
+﻿@{
+    ViewData["Title"] = "Katalog Preparatów";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="text-info mb-0"><i class="bi bi-droplet-fill"></i> Katalog Preparatów</h2>
+        <p class="text-muted mb-0">Zarządzaj nawozami, środkami ochrony roślin i podłożami.</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <input type="text" id="searchInput" class="form-control" style="min-width: 250px;" placeholder="Szukaj preparatu...">
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Opiekun"))
+        {
+            <button class="btn btn-outline-info text-nowrap" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                + Dodaj preparat
+            </button>
+        }
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="products-container">
+    <div class="col w-100 text-center text-muted p-5">
+        Ładowanie katalogu...
+    </div>
+</div>
+
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Dodaj nowy preparat</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addProductForm">
+                    <div class="mb-3">
+                        <label class="form-label">Nazwa preparatu *</label>
+                        <input type="text" class="form-control" id="ProdName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rodzaj *</label>
+                        <select class="form-select" id="ProdType" required>
+                            <option value="0">Nawóz (Fertilizer)</option>
+                            <option value="1">Środek owadobójczy (Pesticide)</option>
+                            <option value="2">Środek grzybobójczy (Fungicide)</option>
+                            <option value="3">Ziemia / Podłoże (Soil)</option>
+                            <option value="4">Inne</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Opis / Przeznaczenie</label>
+                        <textarea class="form-control" id="ProdDesc" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Dawkowanie</label>
+                            <input type="text" class="form-control" id="ProdDosage" placeholder="np. 5ml na 1L wody">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Jednostka</label>
+                            <input type="text" class="form-control" id="ProdUnit" placeholder="np. litr, kg, szt.">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Koszt za jednostkę (PLN)</label>
+                        <input type="number" step="0.01" class="form-control" id="ProdPrice">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                        <button type="submit" class="btn btn-info text-white" id="btnSaveProduct">Zapisz preparat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let allProducts = [];
+
+        const typeConfig = {
+            0: { name: "Nawóz", icon: "bi-lightning-charge", color: "text-warning" },
+            1: { name: "Pestycyd", icon: "bi-bug", color: "text-danger" },
+            2: { name: "Fungicyd", icon: "bi-virus", color: "text-purple" },
+            3: { name: "Podłoże", icon: "bi-layers", color: "text-secondary" },
+            4: { name: "Inne", icon: "bi-box", color: "text-dark" }
+        };
+
+        document.addEventListener("DOMContentLoaded", async function() {
+            await loadProducts();
+
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const term = e.target.value.toLowerCase();
+                const filtered = allProducts.filter(p => p.name.toLowerCase().includes(term));
+                renderProducts(filtered);
+            });
+        });
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/careproducts');
+                if (!response.ok) throw new Error("Błąd pobierania");
+                allProducts = await response.json();
+                renderProducts(allProducts);
+            } catch (error) {
+                document.getElementById('products-container').innerHTML = '<p class="text-danger w-100 text-center">Błąd ładowania danych.</p>';
+            }
+        }
+
+        function renderProducts(list) {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = '<p class="text-center w-100 text-muted mt-5">Brak preparatów pasujących do kryteriów.</p>';
+                return;
+            }
+
+            list.forEach(p => {
+                const config = typeConfig[p.type] || typeConfig[4];
+                const priceText = p.pricePerUnit ? `${p.pricePerUnit.toFixed(2)} PLN / ${p.unit || 'jedn.'}` : 'Brak ceny';
+
+                const cardHtml = `
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 border-top border-4 border-info">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title fw-bold mb-0">${p.name}</h5>
+                                    <i class="bi ${config.icon} ${config.color} fs-4"></i>
+                                </div>
+                                <span class="badge bg-light text-dark border mb-3">${config.name}</span>
+
+                                <p class="card-text text-muted small" style="min-height: 40px;">${p.description || 'Brak opisu'}</p>
+
+                                <ul class="list-group list-group-flush small">
+                                    <li class="list-group-item px-0"><strong>Dawkowanie:</strong> ${p.dosage || '-'}</li>
+                                    <li class="list-group-item px-0"><strong>Opakowanie:</strong> ${p.unit || '-'}</li>
+                                    <li class="list-group-item px-0 text-success fw-bold">
+                                        <i class="bi bi-tag-fill"></i> ${priceText}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        document.getElementById('addProductForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btnSave = document.getElementById('btnSaveProduct');
+            btnSave.disabled = true;
+            btnSave.textContent = "Zapisywanie...";
+
+            const priceInput = document.getElementById('ProdPrice').value;
+
+            const prodData = {
+                Name: document.getElementById('ProdName').value,
+                Type: parseInt(document.getElementById('ProdType').value),
+                Description: document.getElementById('ProdDesc').value,
+                Dosage: document.getElementById('ProdDosage').value,
+                Unit: document.getElementById('ProdUnit').value,
+                PricePerUnit: priceInput ? parseFloat(priceInput.replace(',', '.')) : null
+            };
+
+            try {
+                const response = await fetch('/api/careproducts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(prodData)
+                });
+
+                if (response.ok) {
+                    const modalElement = document.getElementById('addProductModal');
+                    bootstrap.Modal.getInstance(modalElement).hide();
+
+                    document.getElementById('addProductForm').reset();
+                    await loadProducts();
+                } else {
+                    alert("Błąd. Upewnij się, że masz uprawnienia Opiekuna.");
+                }
+            } catch (error) {
+                console.error(error);
+            } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = "Zapisz preparat";
+            }
+        });
+    </script>
+}
