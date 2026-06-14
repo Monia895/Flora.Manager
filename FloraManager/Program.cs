@@ -28,7 +28,8 @@ namespace FloraManager
                     ?? throw new InvalidOperationException("Brak connection stringa 'DefaultConnection'.");
 
                 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                    options.UseSqlServer(connectionString));
+                    options.UseSqlServer(connectionString, sqlOptions =>
+                        sqlOptions.EnableRetryOnFailure()));
                 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
                 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
@@ -51,8 +52,11 @@ namespace FloraManager
 
                 using (var scope = app.Services.CreateScope())
                 {
-                    var roleManager = scope.ServiceProvider
-                        .GetRequiredService<RoleManager<IdentityRole>>();
+                    var services = scope.ServiceProvider;
+                    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
+                    var db = services.GetRequiredService<ApplicationDbContext>();
+                    await db.Database.MigrateAsync();
 
                     foreach (var roleName in new[] { "Admin", "Opiekun", "Gość" })
                     {

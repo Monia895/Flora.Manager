@@ -32,5 +32,11 @@ namespace FloraManager.Data
             builder.Entity<TaskProduct>().Property(t => t.Cost).HasPrecision(18, 2);
             builder.Entity<TaskProduct>().Property(t => t.Quantity).HasPrecision(18, 2);
         }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.ConfigureWarnings(w =>
+                w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+        }
     }
 }
