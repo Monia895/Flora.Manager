@@ -41,10 +41,8 @@ namespace FloraManager.Services.Reports
             {
                 row.RelativeItem().Column(col =>
                 {
-                    col.Item().Text($"Karta rośliny: {_plant.CommonName}")
-                        .FontSize(20).Bold();
-                    col.Item().Text($"Wygenerowano: {DateTime.Now:dd.MM.yyyy}")
-                        .FontSize(10).FontColor(Colors.Grey.Medium);
+                    col.Item().Text($"Karta rośliny: {_plant.CommonName}").FontSize(20).Bold();
+                    col.Item().Text($"Wygenerowano: {DateTime.Now:dd.MM.yyyy}").FontSize(10).FontColor(Colors.Grey.Medium);
                 });
             });
         }
@@ -54,9 +52,7 @@ namespace FloraManager.Services.Reports
             container.Column(col =>
             {
                 col.Spacing(10);
-
                 col.Item().Text("Informacje ogólne").FontSize(16).Bold();
-
                 col.Item().Table(table =>
                 {
                     table.ColumnsDefinition(c =>
@@ -76,8 +72,25 @@ namespace FloraManager.Services.Reports
                     AddRow("Gatunek:", _plant.PlantSpecies?.Name);
                     AddRow("Lokalizacja:", _plant.Location);
                     AddRow("Data zakupu:", _plant.PurchaseDate?.ToString("dd.MM.yyyy"));
-                    AddRow("Wymagania świetlne:", _plant.LightRequirements);
-                    AddRow("Wymagania wodne:", _plant.WaterRequirements);
+
+                    string lightReq = _plant.PlantSpecies != null ? (int)_plant.PlantSpecies.LightRequirements switch
+                    {
+                        0 => "Pełne słońce",
+                        1 => "Półcień",
+                        2 => "Cień",
+                        _ => "Brak danych"
+                    } : "Brak danych";
+                    AddRow("Wymagania świetlne:", lightReq);
+
+                    string waterReq = _plant.PlantSpecies != null ? (int)_plant.PlantSpecies.WaterRequirements switch
+                    {
+                        0 => "Rzadko",
+                        1 => "Umiarkowanie",
+                        2 => "Często",
+                        _ => "Brak danych"
+                    } : "Brak danych";
+                    AddRow("Wymagania wodne:", waterReq);
+
                     AddRow("Stan zdrowia:", _plant.HealthStatus);
                     AddRow("Opis:", _plant.Description);
                 });

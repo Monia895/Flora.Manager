@@ -5,7 +5,7 @@
 <div class="container mt-4 mb-5">
     <div class="card shadow-sm border-0 border-top border-4 border-success">
         <div class="card-header bg-white pt-4 pb-3">
-            <h3 class="text-success mb-0"><i class="bi bi-card-heading"></i> Paszport Rośliny - Nowy Wpis</h3>
+            <h3 class="text-success mb-0"><i class="bi bi-card-heading"></i> Dodaj nową roślinę</h3>
             <p class="text-muted mb-0">Uzupełnij dane, aby dodać nowy okaz do swojej kolekcji.</p>
         </div>
         <div class="card-body p-4">
@@ -15,7 +15,7 @@
                         <h5 class="border-bottom pb-2 text-secondary">Podstawowe dane</h5>
 
                         <div class="mb-3">
-                            <label class="form-label">Nazwa własna (np. "Moja kochana monstera") *</label>
+                            <label class="form-label">Nazwa własna lub identyfikator rośliny</label>
                             <input type="text" class="form-control" id="CommonName" required>
                         </div>
 
@@ -27,17 +27,17 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Lokalizacja (np. Salon - Okno południowe)</label>
+                            <label class="form-label">Lokalizacja</label>
                             <input type="text" class="form-control" id="Location">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Data zakupu / przygarnięcia</label>
+                            <label class="form-label">Data zakupu</label>
                             <input type="date" class="form-control" id="PurchaseDate">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Stan zdrowia na start</label>
+                            <label class="form-label">Stan rośliny</label>
                             <select class="form-select" id="HealthStatus">
                                 <option value="Doskonały">Doskonały</option>
                                 <option value="Dobry" selected>Dobry</option>
@@ -51,13 +51,23 @@
                         <h5 class="border-bottom pb-2 text-secondary">Pielęgnacja i Dokumentacja</h5>
 
                         <div class="mb-3">
-                            <label class="form-label">Wymagania świetlne</label>
-                            <input type="text" class="form-control" id="LightReq" placeholder="np. Jasne, rozproszone światło">
+                            <label class="form-label d-flex align-items-center gap-2">
+                                Wymagania świetlne
+                                <span class="badge text-bg-secondary fw-normal" style="font-size:0.7em;">
+                                    <i class="bi bi-link-45deg"></i> dziedziczone z gatunku
+                                </span>
+                            </label>
+                            <input type="text" class="form-control bg-body-secondary" id="LightReq" readonly placeholder="-- Wybierz gatunek --">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Wymagania wodne</label>
-                            <input type="text" class="form-control" id="WaterReq" placeholder="np. Podlewać gdy wierzch przeschnie">
+                            <label class="form-label d-flex align-items-center gap-2">
+                                Wymagania wodne
+                                <span class="badge text-bg-secondary fw-normal" style="font-size:0.7em;">
+                                    <i class="bi bi-link-45deg"></i> dziedziczone z gatunku
+                                </span>
+                            </label>
+                            <input type="text" class="form-control bg-body-secondary" id="WaterReq" readonly placeholder="-- Wybierz gatunek --">
                         </div>
 
                         <div class="mb-4 mt-4 p-3 bg-light rounded">
@@ -66,7 +76,7 @@
                         </div>
 
                         <div class="mb-3 p-3 bg-light rounded">
-                            <label class="form-label fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Dokumentacja / Etykieta ze sklepu</label>
+                            <label class="form-label fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Zdjęcie paszportu </label>
                             <input type="file" class="form-control" id="PassportDoc" accept="image/jpeg, image/png, application/pdf">
                             <small class="text-muted">Możesz wgrać zdjęcie lub PDF (max 5MB).</small>
                         </div>
@@ -75,7 +85,7 @@
 
                 <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-4">
                     <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
-                    <button type="submit" class="btn btn-success px-5" id="btnSavePlant">Utwórz Paszport</button>
+                    <button type="submit" class="btn btn-success px-5" id="btnSavePlant">Zapisz</button>
                 </div>
             </form>
         </div>
@@ -86,12 +96,17 @@
     <script>
         document.addEventListener("DOMContentLoaded", async function() {
             const speciesSelect = document.getElementById('PlantSpeciesId');
+            const speciesMap = {};
+            const lightMap = { 0: "Pełne słońce", 1: "Półcień", 2: "Cień" };
+            const waterMap = { 0: "Rzadko", 1: "Umiarkowanie", 2: "Często" };
+
             try {
                 const response = await fetch('/api/species');
                 const species = await response.json();
 
                 speciesSelect.innerHTML = '<option value="">-- Wybierz gatunek --</option>';
                 species.forEach(s => {
+                    speciesMap[s.id] = s;
                     const option = document.createElement('option');
                     option.value = s.id;
                     option.textContent = `${s.name} ${s.latinName ? '(' + s.latinName + ')' : ''}`;
@@ -100,6 +115,20 @@
             } catch (error) {
                 speciesSelect.innerHTML = '<option value="">Błąd ładowania gatunków</option>';
             }
+
+            speciesSelect.addEventListener('change', function () {
+                const selected = speciesMap[this.value];
+                const lightInput = document.getElementById('LightReq');
+                const waterInput = document.getElementById('WaterReq');
+
+                if(selected) {
+                    lightInput.value = lightMap[selected.lightRequirements] || "Brak danych";
+                    waterInput.value = waterMap[selected.waterRequirements] || "Brak danych";
+                } else {
+                    lightInput.value = "";
+                    waterInput.value = "";
+                }
+            });
         });
 
         document.getElementById('createPlantForm')?.addEventListener('submit', async function(e) {
@@ -118,9 +147,7 @@
                     formData.append('file', fileInput.files[0]);
                     try {
                         const response = await fetch('/api/files/upload', { method: 'POST', body: formData });
-                        if (response.ok) {
-                            return (await response.json()).filePath;
-                        }
+                        if (response.ok) return (await response.json()).filePath;
                     } catch (error) { console.error(`Błąd wgrywania ${inputId}:`, error); }
                 }
                 return null;
@@ -128,7 +155,6 @@
 
             plantImageUrl = await uploadFile('PlantImage');
             passportDocUrl = await uploadFile('PassportDoc');
-
             const purchaseDateVal = document.getElementById('PurchaseDate').value;
 
             const plantData = {
@@ -137,8 +163,6 @@
                 Location: document.getElementById('Location').value,
                 PurchaseDate: purchaseDateVal ? purchaseDateVal : null,
                 HealthStatus: document.getElementById('HealthStatus').value,
-                LightRequirements: document.getElementById('LightReq').value,
-                WaterRequirements: document.getElementById('WaterReq').value,
                 ImageUrl: plantImageUrl,
                 PassportDocumentUrl: passportDocUrl
             };
@@ -157,7 +181,6 @@
                     alert("Wystąpił błąd podczas zapisywania rośliny.");
                 }
             } catch (error) {
-                console.error("Błąd zapisu:", error);
                 alert("Nie udało się połączyć z serwerem.");
             } finally {
                 btnSave.disabled = false;

@@ -8,6 +8,8 @@ namespace FloraManager.Mappers
     public partial class PlantMapper
     {
         [MapProperty("PlantSpecies.LatinName", "LatinName")]
+        [MapProperty("PlantSpecies.LightRequirements", "LightRequirements")]
+        [MapProperty("PlantSpecies.WaterRequirements", "WaterRequirements")]
         public partial PlantDto PlantToPlantDto(Plant plant);
 
         public partial Plant CreatePlantDtoToPlant(CreatePlantDto createPlantDto);
