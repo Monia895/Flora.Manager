@@ -92,9 +92,19 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-4">
-                    <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
-                    <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zapisz zmiany</button>
+                <div class="d-flex justify-content-between mt-4 border-top pt-4">
+                    <div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <button type="button" class="btn btn-danger" onclick="deletePlant(plantId)">
+                                <i class="bi bi-trash-fill"></i> Usuń roślinę
+                            </button>
+                        }
+                    </div>
+                    <div class="d-flex gap-3">
+                        <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
+                        <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zapisz zmiany</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -227,5 +237,25 @@
                 btnSave.textContent = "Zapisz zmiany";
             }
         });
+
+        async function deletePlant(id) {
+            if (!confirm("Czy na pewno chcesz trwale usunąć tę roślinę z kolekcji?")) return;
+
+            try {
+                const response = await fetch(`/api/plants/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/Dashboard/Index';
+                } else {
+                    alert("Błąd podczas usuwania rośliny.");
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    </script>
+}
     </script>
 }
