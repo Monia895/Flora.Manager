@@ -40,6 +40,13 @@ namespace FloraManager.Controllers
         [HttpPost]
         public async Task<IActionResult> ChangeRole(string userId, string newRole)
         {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser?.Id == userId)
+            {
+                TempData["Error"] = "Nie możesz zmienić własnej roli.";
+                return RedirectToAction(nameof(Users));
+            }
+
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null) return NotFound();
 

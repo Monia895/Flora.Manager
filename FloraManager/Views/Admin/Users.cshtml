@@ -21,16 +21,23 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var user in Model)
-            {
-                <tr>
-                    <td>@user.Email</td>
-                    <td>
-                        <span class="badge @(user.CurrentRole == "Admin" ? "bg-danger" : user.CurrentRole == "Opiekun" ? "bg-success" : "bg-secondary")">
-                            @user.CurrentRole
-                        </span>
-                    </td>
-                    <td>
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>
+                    <span class="badge @(user.CurrentRole == "Admin" ? "bg-danger" : user.CurrentRole == "Opiekun" ? "bg-success" : "bg-secondary")">
+                        @user.CurrentRole
+                    </span>
+                </td>
+                <td>
+                    @if (user.Email != User.Identity?.Name)
+                    {
                         <form asp-action="ChangeRole" asp-controller="Admin" method="post" class="d-flex gap-2">
                             <input type="hidden" name="userId" value="@user.UserId" />
                             <select name="newRole" class="form-select form-select-sm" style="width: auto;">
@@ -40,9 +47,14 @@
                             </select>
                             <button type="submit" class="btn btn-sm btn-outline-success">Zmień</button>
                         </form>
-                    </td>
-                </tr>
-            }
+                    }
+                    else
+                    {
+                        <span class="text-muted small">To Twoje konto</span>
+                    }
+                </td>
+            </tr>
+        }
         </tbody>
     </table>
 </div>
