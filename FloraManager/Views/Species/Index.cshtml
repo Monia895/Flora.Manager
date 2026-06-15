@@ -49,12 +49,20 @@
                         <input type="text" class="form-control" id="SpeciesLatinName">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Wymagania świetlne</label>
-                        <input type="text" class="form-control" id="SpeciesLight">
+                        <label class="form-label">Wymagania świetlne *</label>
+                        <select class="form-select" id="SpeciesLight" required>
+                            <option value="0">Pełne słońce</option>
+                            <option value="1">Półcień</option>
+                            <option value="2">Cień</option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Wymagania dotyczące podlewania *</label>
-                        <input type="text" class="form-control" id="SpeciesWater" required>
+                        <select class="form-select" id="SpeciesWater" required>
+                            <option value="0">Rzadko</option>
+                            <option value="1">Umiarkowanie</option>
+                            <option value="2">Często</option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Grafika gatunku (opcjonalnie)</label>
@@ -89,12 +97,20 @@
                         <input type="text" class="form-control" id="EditSpeciesLatinName">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Wymagania świetlne</label>
-                        <input type="text" class="form-control" id="EditSpeciesLight">
+                        <label class="form-label">Wymagania świetlne *</label>
+                        <select class="form-select" id="EditSpeciesLight" required>
+                            <option value="0">Pełne słońce</option>
+                            <option value="1">Półcień</option>
+                            <option value="2">Cień</option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Wymagania dotyczące podlewania *</label>
-                        <input type="text" class="form-control" id="EditSpeciesWater" required>
+                        <select class="form-select" id="EditSpeciesWater" required>
+                            <option value="0">Rzadko</option>
+                            <option value="1">Umiarkowanie</option>
+                            <option value="2">Często</option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Zmień grafikę (opcjonalnie)</label>
@@ -113,7 +129,21 @@
 
 @section Scripts {
     <script>
+        const lightMap = {
+            0: "Pełne słońce",
+            1: "Półcień",
+            2: "Cień"
+        };
+
+        const waterMap = {
+            0: "Rzadko",
+            1: "Umiarkowanie",
+            2: "Często"
+        };
+
         const isAdmin = @User.IsInRole("Admin").ToString().ToLower();
+        const isOpiekun = @User.IsInRole("Opiekun").ToString().ToLower();
+        const canEdit = isAdmin || isOpiekun;
 
         let allSpecies = [];
         let currentEditImageUrl = null;
@@ -147,22 +177,14 @@
         async function loadSpecies() {
             try {
                 const response = await fetch('/api/species');
-                if (!response.ok) throw new Error("Błąd pobierania gatunków");
-
-                allSpecies = await response.json();
-
-                const searchInput = document.getElementById('searchSpeciesInput');
-                if (searchInput && searchInput.value) {
-                    searchInput.dispatchEvent(new Event('input'));
-                } else {
+                if (response.ok) {
+                    allSpecies = await response.json();
                     renderSpecies(allSpecies);
+                } else {
+                    document.getElementById('species-container').innerHTML = '<p class="text-danger w-100 text-center">Błąd ładowania danych z serwera.</p>';
                 }
             } catch (error) {
-                console.error("Błąd:", error);
-                const container = document.getElementById('species-container');
-                if (container) {
-                    container.innerHTML = '<p class="text-danger w-100 text-center">Nie udało się załadować encyklopedii.</p>';
-                }
+                document.getElementById('species-container').innerHTML = '<p class="text-danger w-100 text-center">Błąd ładowania danych.</p>';
             }
         }
 
@@ -181,13 +203,19 @@
                 const imgPath = s.defaultImageUrl || s.DefaultImageUrl;
                 const imageUrl = imgPath ? imgPath : '';
 
-                const editButtonHtml = isAdmin
-                    ? `<button class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 shadow-sm" onclick="openEditModal(${s.id})" style="opacity: 0.8;"><i class="bi bi-pencil-fill text-warning"></i> Edytuj</button>`
-                    : '';
+                const lightText = lightMap[s.lightRequirements] ?? "Brak danych";
+                const waterText = waterMap[s.waterRequirements] ?? "Brak danych";
+
+                const deleteButtonHtml = isAdmin
+                    ? `<button class="btn btn-sm btn-danger position-absolute top-0 start-0 m-2 shadow-sm" onclick="deleteSpecies(${s.id})" style="opacity: 0.8;"><i class="bi bi-trash-fill"></i></button>`: '';
+
+                const editButtonHtml = canEdit
+                    ? `<button class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 shadow-sm" onclick="openEditModal(${s.id})" style="opacity: 0.8;"><i class="bi bi-pencil-fill text-warning"></i> Edytuj</button>`: '';
 
                 const cardHtml = `
                     <div class="col">
                         <div class="card h-100 shadow-sm border-0 position-relative">
+                            ${deleteButtonHtml}
                             ${editButtonHtml}
                             ${imageUrl ? `<img src="${imageUrl}" class="card-img-top" alt="${s.name}" style="height: 250px; object-fit: cover;">` : `<div style="height: 250px; background: #f8f9fa; display:flex; align-items:center; justify-content:center; color:#adb5bd;">Brak zdjęcia</div>`}
                             <div class="card-body d-flex flex-column text-center">
@@ -195,8 +223,8 @@
                                 <p class="card-text text-muted mb-3" style="font-style: italic;"><small>${s.latinName || 'Brak nazwy łacińskiej'}</small></p>
 
                                 <div class="text-start mb-4" style="font-size: 0.9rem;">
-                                    <div>${s.lightRequirements || 'Brak danych'}</div>
-                                    <div>${s.waterRequirements || 'Brak danych'}</div>
+                                    <div>☀️ ${lightText}</div>
+                                    <div>💧 ${waterText}</div>
                                 </div>
                             </div>
                         </div>
@@ -204,6 +232,24 @@
                 `;
                 container.innerHTML += cardHtml;
             });
+        }
+
+        async function deleteSpecies(id) {
+            if (!confirm("Czy na pewno chcesz trwale usunąć ten gatunek?")) return;
+
+            try {
+                const response = await fetch(`/api/species/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadSpecies();
+                } else {
+                    alert("Błąd podczas usuwania gatunku.");
+                }
+            } catch (error) {
+                console.error("Błąd:", error);
+            }
         }
 
         document.getElementById('addSpeciesForm')?.addEventListener('submit', async function(e) {
@@ -223,19 +269,19 @@
                     if (uploadResponse.ok) {
                         uploadedImageUrl = (await uploadResponse.json()).filePath;
                     }
-                } catch (error) { console.error("Błąd pliku:", error); }
+                } catch (error) { console.error(error); }
             }
 
             const speciesData = {
                 Name: document.getElementById('SpeciesName').value,
                 LatinName: document.getElementById('SpeciesLatinName').value,
-                LightRequirements: document.getElementById('SpeciesLight').value,
-                WaterRequirements: document.getElementById('SpeciesWater').value,
+                LightRequirements: parseInt(document.getElementById('SpeciesLight').value),
+                WaterRequirements: parseInt(document.getElementById('SpeciesWater').value),
                 DefaultImageUrl: uploadedImageUrl
             };
 
             try {
-                const response = await fetch('/api/plantspecies', {
+                const response = await fetch('/api/species', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(speciesData)
@@ -248,7 +294,7 @@
                     alert("Błąd serwera.");
                 }
             } catch (error) {
-                console.error("Błąd:", error);
+                console.error(error);
             } finally {
                 btnSave.disabled = false;
                 btnSave.textContent = "Zapisz gatunek";
@@ -262,8 +308,8 @@
             document.getElementById('EditSpeciesId').value = species.id;
             document.getElementById('EditSpeciesName').value = species.name || '';
             document.getElementById('EditSpeciesLatinName').value = species.latinName || '';
-            document.getElementById('EditSpeciesLight').value = species.lightRequirements || '';
-            document.getElementById('EditSpeciesWater').value = species.waterRequirements || '';
+            document.getElementById('EditSpeciesLight').value = species.lightRequirements;
+            document.getElementById('EditSpeciesWater').value = species.waterRequirements;
             document.getElementById('EditSpeciesImageInput').value = '';
 
             currentEditImageUrl = species.defaultImageUrl || species.DefaultImageUrl;
@@ -289,19 +335,19 @@
                     if (uploadResponse.ok) {
                         finalImageUrl = (await uploadResponse.json()).filePath;
                     }
-                } catch (error) { console.error("Błąd nowego pliku:", error); }
+                } catch (error) { console.error(error); }
             }
 
             const updateData = {
                 Name: document.getElementById('EditSpeciesName').value,
                 LatinName: document.getElementById('EditSpeciesLatinName').value,
-                LightRequirements: document.getElementById('EditSpeciesLight').value,
-                WaterRequirements: document.getElementById('EditSpeciesWater').value,
+                LightRequirements: parseInt(document.getElementById('EditSpeciesLight').value),
+                WaterRequirements: parseInt(document.getElementById('EditSpeciesWater').value),
                 DefaultImageUrl: finalImageUrl
             };
 
             try {
-                const response = await fetch(`/api/plantspecies/${id}`, {
+                const response = await fetch(`/api/species/${id}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(updateData)
@@ -310,10 +356,10 @@
                     bootstrap.Modal.getInstance(document.getElementById('editSpeciesModal')).hide();
                     await loadSpecies();
                 } else {
-                    alert("Nie masz uprawnień do edycji lub wystąpił błąd bazy.");
+                    alert("Wystąpił błąd podczas aktualizacji.");
                 }
             } catch (error) {
-                console.error("Błąd edycji:", error);
+                console.error(error);
             } finally {
                 btnUpdate.disabled = false;
                 btnUpdate.textContent = "Zaktualizuj";
