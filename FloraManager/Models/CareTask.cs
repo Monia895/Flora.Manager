@@ -7,10 +7,11 @@ namespace FloraManager.Models
 {
     public enum TaskStatus
     {
-        Planned,
-        InProgress,
-        Completed,
-        Skipped
+        Planned = 0,
+        InProgress = 1,
+        Completed = 2,
+        Skipped = 3,
+        Cancelled = 4
     }
 
     public class CareTask

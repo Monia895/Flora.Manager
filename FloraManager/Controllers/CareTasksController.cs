@@ -101,5 +101,30 @@ namespace FloraManager.Controllers
 
             return Ok(upcoming);
         }
+
+        [HttpPut("{id}/status")]
+        [Authorize(Roles = "Admin,Opiekun")]
+        public async Task<IActionResult> ChangeTaskStatus(int id, [FromBody] UpdateTaskStatusDto dto)
+        {
+            var task = await _context.CareTasks.FindAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            task.Status = (FloraManager.Models.TaskStatus)dto.Status;
+            if (task.Status == FloraManager.Models.TaskStatus.Completed)
+            {
+                task.CompletedDate = DateTime.UtcNow;
+            }
+            else
+            {
+                task.CompletedDate = null;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
     }
 }
