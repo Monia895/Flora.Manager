@@ -28,12 +28,6 @@ namespace FloraManager.Models
         public DateTime AddedDate { get; set; } = DateTime.UtcNow;
 
         [MaxLength(50)]
-        public string? LightRequirements { get; set; }
-
-        [MaxLength(50)]
-        public string? WaterRequirements { get; set; }
-
-        [MaxLength(50)]
         public string? HealthStatus { get; set; }
 
         public string? ImageUrl { get; set; }

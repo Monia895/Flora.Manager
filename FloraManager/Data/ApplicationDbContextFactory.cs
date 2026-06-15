@@ -7,10 +7,15 @@ namespace FloraManager.Data
     {
         public ApplicationDbContext CreateDbContext(string[] args)
         {
-            // Podmień na swoje połączenie z appsettings.json
-            var connectionString = "Server=(localdb)\\mssqllocaldb;Database=FloraManager;Trusted_Connection=True;MultipleActiveResultSets=true";
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true)
+                .AddUserSecrets<ApplicationDbContextFactory>()
+                .Build();
 
             var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+
             optionsBuilder.UseSqlServer(connectionString);
 
             return new ApplicationDbContext(optionsBuilder.Options);

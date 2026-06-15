@@ -110,6 +110,14 @@
         const plantId = @ViewBag.PlantId;
         let currentPlant = null;
 
+        const statusMap = {
+            "Planned": { text: "Oczekujące", value: 0, color: "text-primary", bg: "" },
+            "InProgress": { text: "W trakcie", value: 1, color: "text-warning", bg: "bg-light" },
+            "Completed": { text: "Zakończone", value: 2, color: "text-success", bg: "bg-light" },
+            "Skipped": { text: "Pominięte", value: 3, color: "text-secondary", bg: "bg-light" },
+            "Cancelled": { text: "Anulowane", value: 4, color: "text-danger", bg: "bg-light" }
+        };
+
         document.addEventListener("DOMContentLoaded", async function() {
             await loadPlantData();
             await loadTasks();
@@ -256,21 +264,37 @@
                 }
 
                 taskList.innerHTML = tasks.map(t => {
-                    const isCompleted = t.status === 'Completed';
+                    const currentStatus = statusMap[t.status] || statusMap["Planned"];
+                    const isDone = t.status === 'Completed' || t.status === 'Cancelled' || t.status === 'Skipped';
+
+                    let dateColor = "text-muted";
+                    let dateIcon = "bi-calendar";
+
+                    const scheduledDateObj = new Date(t.scheduledDate);
+                    scheduledDateObj.setHours(0,0,0,0);
+                    const today = new Date();
+                    today.setHours(0,0,0,0);
+
+                    if (t.status === "Planned" && scheduledDateObj < today) {
+                        dateColor = "text-danger fw-bold";
+                        dateIcon = "bi-exclamation-circle-fill";
+                    }
 
                     return `
-                    <li class="list-group-item p-3 d-flex justify-content-between align-items-center ${isCompleted ? 'bg-light' : ''}">
+                    <li class="list-group-item p-3 d-flex justify-content-between align-items-center ${currentStatus.bg}">
                         <div>
-                            <h6 class="mb-1 fw-bold ${isCompleted ? 'text-decoration-line-through text-muted' : ''}">${t.title}</h6>
+                            <h6 class="mb-1 fw-bold ${isDone ? 'text-decoration-line-through text-muted' : ''}">${t.title}</h6>
                             <small class="text-muted">${t.description || ''}</small>
                         </div>
-                        <div class="text-end">
-                            ${isCompleted
-                                ? `<span class="badge bg-success mb-1"><i class="bi bi-check-all"></i> Wykonane</span>`
-                                : `<button class="btn btn-sm btn-outline-success mb-1" onclick="completeTask(${t.id})"><i class="bi bi-check2-circle"></i> Zrób to</button>`
-                            }
-                            <br>
-                            <small class="text-muted"><i class="bi bi-calendar"></i> ${new Date(t.scheduledDate).toLocaleDateString()}</small>
+                        <div class="text-end text-md-end">
+                            <select class="form-select form-select-sm fw-bold mb-1 ${currentStatus.color}" style="min-width: 140px; cursor: pointer;" onchange="updateTaskStatus(${t.id}, this.value)">
+                                <option value="0" ${t.status === 'Planned' ? 'selected' : ''}>Oczekujące</option>
+                                <option value="1" ${t.status === 'InProgress' ? 'selected' : ''}>W trakcie</option>
+                                <option value="2" ${t.status === 'Completed' ? 'selected' : ''}>Zakończone</option>
+                                <option value="3" ${t.status === 'Skipped' ? 'selected' : ''}>Pominięte</option>
+                                <option value="4" ${t.status === 'Cancelled' ? 'selected' : ''}>Anulowane</option>
+                            </select>
+                            <small class="${dateColor}"><i class="bi ${dateIcon}"></i> ${scheduledDateObj.toLocaleDateString()}</small>
                         </div>
                     </li>
                 `}).join('');
@@ -280,10 +304,12 @@
             }
         }
 
-        async function completeTask(taskId) {
+        async function updateTaskStatus(taskId, newStatusValue) {
             try {
-                const response = await fetch(`/api/caretasks/${taskId}/complete`, {
-                    method: 'PUT'
+                const response = await fetch(`/api/caretasks/${taskId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ Status: parseInt(newStatusValue) })
                 });
 
                 if (response.ok || response.status === 204) {

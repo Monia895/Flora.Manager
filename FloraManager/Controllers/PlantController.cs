@@ -96,5 +96,6 @@ namespace FloraManager.Controllers
             var dtos = plants.Select(p => _mapper.PlantToPlantDto(p));
             return Ok(dtos);
         }
+
     }
 }

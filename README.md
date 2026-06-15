@@ -187,3 +187,67 @@ Wyniki zostaną zapisane w raporcie PDF.
 ├── Data/
 ├── Tests/
 ├── Program.cs
+```
+
+## ⚙️ Uruchomienie lokalne
+
+### 1. Uruchomienie bazy danych (Docker)
+
+Projekt wykorzystuje **MS SQL Server** uruchamiany w kontenerze Docker.  
+Upewnij się, że masz zainstalowanego **Docker Desktop**, a następnie uruchom:
+
+```bash
+docker run \
+  -e "ACCEPT_EULA=Y" \
+  -e "MSSQL_SA_PASSWORD=FloraAdmin!2026" \
+  -p 1433:1433 \
+  --name flora-sql \
+  -d mcr.microsoft.com/mssql/server:2022-latest
+```
+
+---
+
+### 2. Konfiguracja Connection String i Seed Data (User Secrets)
+
+Aplikacja nie przechowuje haseł w plikach konfiguracyjnych.  
+Skonfiguruj wpisy lokalnie, wykonując poniższe komendy **w folderze projektu**:
+
+```bash
+dotnet user-secrets init
+
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
+  "Server=localhost,1433;Database=FloraManagerDb;User Id=sa;Password=FloraAdmin!2026;TrustServerCertificate=True;MultipleActiveResultSets=true"
+
+dotnet user-secrets set "SeedData:AdminPassword"   "Admin123!"
+dotnet user-secrets set "SeedData:OpiekunPassword" "Opiekun123!"
+dotnet user-secrets set "SeedData:GoscPassword"    "Gosc123!"
+```
+
+---
+
+### 3. Uruchomienie aplikacji
+
+Upewnij się, że kontener `flora-sql` działa w Docker Desktop, następnie:
+
+```bash
+# Utwórz tabele w bazie
+dotnet ef database update
+
+# Uruchom aplikację
+dotnet run
+```
+
+---
+
+## 🔐 Dane do logowania (Seed Data)
+
+Aplikacja automatycznie tworzy domyślnych użytkowników przy pierwszym uruchomieniu,  
+korzystając z haseł ustawionych w User Secrets.
+
+| Rola    | Login (e-mail)               | Hasło        |
+| :------ | :--------------------------- | :----------- |
+| Admin   | admin@floramanager.pl        | `Admin123!`  |
+| Opiekun | opiekun@floramanager.pl      | `Opiekun123!`|
+| Gość    | gosc@floramanager.pl         | `Gosc123!`   |
+
+> Dostępne role w systemie: **Admin**, **Opiekun**, **Gość**.

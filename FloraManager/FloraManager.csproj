@@ -1,10 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<UserSecretsId>aspnet-FloraManager-8fec8c3e-0364-480e-aa85-046cb59db502</UserSecretsId>
+		<UserSecretsId>aspnet-FloraManager-8fec8c3e-0364-480e-aa85-046cb59db502-sp</UserSecretsId>
 		<MapperlyStrictMappingDiagnosticSeverity>Warning</MapperlyStrictMappingDiagnosticSeverity>
 		<NoWarn>$(NoWarn);MAP001;MAP002;MAP003</NoWarn>
 	</PropertyGroup>
@@ -28,8 +27,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Folder Include="Services\" />
 		<Folder Include="wwwroot\uploads\" />
 	</ItemGroup>
-
 </Project>
-

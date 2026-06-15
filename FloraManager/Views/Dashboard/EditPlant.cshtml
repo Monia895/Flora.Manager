@@ -7,7 +7,7 @@
         <div class="card-header bg-white pt-4 pb-3">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="text-warning mb-0"><i class="bi bi-pencil-square"></i> Edycja Paszportu Rośliny</h3>
+                    <h3 class="text-warning mb-0"><i class="bi bi-pencil-square"></i> Edytuj roślinę </h3>
                     <p class="text-muted mb-0">Zaktualizuj informacje o swojej roślinie.</p>
                 </div>
             </div>
@@ -19,7 +19,7 @@
                         <h5 class="border-bottom pb-2 text-secondary">Podstawowe dane</h5>
 
                         <div class="mb-3">
-                            <label class="form-label">Nazwa własna *</label>
+                            <label class="form-label">Nazwa własna lub identyfikator rośliny</label>
                             <input type="text" class="form-control" id="CommonName" required>
                         </div>
 
@@ -36,7 +36,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Data zakupu / przygarnięcia</label>
+                            <label class="form-label">Data zakupu</label>
                             <input type="date" class="form-control" id="PurchaseDate">
                         </div>
 
@@ -55,13 +55,23 @@
                         <h5 class="border-bottom pb-2 text-secondary">Pielęgnacja i Dokumentacja</h5>
 
                         <div class="mb-3">
-                            <label class="form-label">Wymagania świetlne</label>
-                            <input type="text" class="form-control" id="LightReq">
+                            <label class="form-label d-flex align-items-center gap-2">
+                                Wymagania świetlne
+                                <span class="badge text-bg-secondary fw-normal" style="font-size:0.7em;">
+                                    <i class="bi bi-link-45deg"></i> dziedziczone z gatunku
+                                </span>
+                            </label>
+                            <input type="text" class="form-control bg-body-secondary" id="LightReq" readonly placeholder="Brak danych">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Wymagania wodne</label>
-                            <input type="text" class="form-control" id="WaterReq">
+                            <label class="form-label d-flex align-items-center gap-2">
+                                Wymagania wodne
+                                <span class="badge text-bg-secondary fw-normal" style="font-size:0.7em;">
+                                    <i class="bi bi-link-45deg"></i> dziedziczone z gatunku
+                                </span>
+                            </label>
+                            <input type="text" class="form-control bg-body-secondary" id="WaterReq" readonly placeholder="Brak danych">
                         </div>
 
                         <div class="mb-4 mt-4 p-3 bg-light rounded">
@@ -73,7 +83,7 @@
                         </div>
 
                         <div class="mb-3 p-3 bg-light rounded">
-                            <label class="form-label fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Zmień Etykietę / Dokument</label>
+                            <label class="form-label fw-bold text-secondary"><i class="bi bi-file-earmark-text"></i> Dodaj lub zaktualizuj zdjęcie paszportu </label>
                             <div id="currentDocInfo" class="mb-2 text-muted small d-none">
                                 <i class="bi bi-check-circle-fill text-success"></i> Dokumentacja jest już dołączona.
                             </div>
@@ -82,9 +92,19 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-4">
-                    <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
-                    <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zapisz zmiany</button>
+                <div class="d-flex justify-content-between mt-4 border-top pt-4">
+                    <div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <button type="button" class="btn btn-danger" onclick="deletePlant(plantId)">
+                                <i class="bi bi-trash-fill"></i> Usuń roślinę
+                            </button>
+                        }
+                    </div>
+                    <div class="d-flex gap-3">
+                        <a href="/Dashboard/Index" class="btn btn-outline-secondary">Anuluj</a>
+                        <button type="submit" class="btn btn-warning px-5" id="btnSavePlant">Zapisz zmiany</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -94,18 +114,24 @@
 @section Scripts {
     <script>
         const plantId = @ViewBag.PlantId;
-
         let existingImageUrl = null;
         let existingPassportUrl = null;
 
-        document.addEventListener("DOMContentLoaded", async function() {
+        const speciesMap = {};
+        const lightMap = { 0: "Pełne słońce", 1: "Półcień", 2: "Cień" };
+        const waterMap = { 0: "Rzadko", 1: "Umiarkowanie", 2: "Często" };
 
+        document.addEventListener("DOMContentLoaded", async function() {
             const speciesSelect = document.getElementById('PlantSpeciesId');
+            const lightInput = document.getElementById('LightReq');
+            const waterInput = document.getElementById('WaterReq');
+
             try {
                 const resSpecies = await fetch('/api/species');
                 const species = await resSpecies.json();
                 speciesSelect.innerHTML = '<option value="">-- Wybierz gatunek --</option>';
                 species.forEach(s => {
+                    speciesMap[s.id] = s;
                     speciesSelect.innerHTML += `<option value="${s.id}">${s.name} ${s.latinName ? '(' + s.latinName + ')' : ''}</option>`;
                 });
             } catch (error) { console.error("Błąd ładowania gatunków"); }
@@ -116,14 +142,17 @@
                 const plant = await resPlant.json();
 
                 document.getElementById('CommonName').value = plant.commonName;
-                document.getElementById('PlantSpeciesId').value = plant.plantSpeciesId;
                 document.getElementById('Location').value = plant.location || '';
                 document.getElementById('HealthStatus').value = plant.healthStatus || 'Dobry';
-                document.getElementById('LightReq').value = plant.lightRequirements || '';
-                document.getElementById('WaterReq').value = plant.waterRequirements || '';
-
                 if (plant.purchaseDate) {
                     document.getElementById('PurchaseDate').value = plant.purchaseDate.split('T')[0];
+                }
+
+                speciesSelect.value = plant.plantSpeciesId;
+                const initialSpecies = speciesMap[plant.plantSpeciesId];
+                if(initialSpecies) {
+                    lightInput.value = lightMap[initialSpecies.lightRequirements] || "Brak danych";
+                    waterInput.value = waterMap[initialSpecies.waterRequirements] || "Brak danych";
                 }
 
                 existingImageUrl = plant.imageUrl;
@@ -135,6 +164,17 @@
             } catch (error) {
                 alert("Nie udało się załadować danych rośliny.");
             }
+
+            speciesSelect.addEventListener('change', function () {
+                const selected = speciesMap[this.value];
+                if(selected) {
+                    lightInput.value = lightMap[selected.lightRequirements] || "Brak danych";
+                    waterInput.value = waterMap[selected.waterRequirements] || "Brak danych";
+                } else {
+                    lightInput.value = "";
+                    waterInput.value = "";
+                }
+            });
         });
 
         document.getElementById('editPlantForm')?.addEventListener('submit', async function(e) {
@@ -173,11 +213,8 @@
                 Location: document.getElementById('Location').value,
                 PurchaseDate: purchaseDateVal ? purchaseDateVal : null,
                 HealthStatus: document.getElementById('HealthStatus').value,
-                LightRequirements: document.getElementById('LightReq').value,
-                WaterRequirements: document.getElementById('WaterReq').value,
                 ImageUrl: finalImageUrl,
-                PassportDocumentUrl: finalPassportUrl,
-                IsActive: true
+                PassportDocumentUrl: finalPassportUrl
             };
 
             try {
@@ -200,5 +237,25 @@
                 btnSave.textContent = "Zapisz zmiany";
             }
         });
+
+        async function deletePlant(id) {
+            if (!confirm("Czy na pewno chcesz trwale usunąć tę roślinę z kolekcji?")) return;
+
+            try {
+                const response = await fetch(`/api/plants/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/Dashboard/Index';
+                } else {
+                    alert("Błąd podczas usuwania rośliny.");
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    </script>
+}
     </script>
 }

@@ -16,4 +16,9 @@
         public DateTime ScheduledDate { get; set; }
         public int PlantId { get; set; }
     }
+
+    public class UpdateTaskStatusDto
+    {
+        public int Status { get; set; }
+    }
 }
