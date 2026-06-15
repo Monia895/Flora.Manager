@@ -53,10 +53,10 @@ namespace FloraManager
 
                 builder.Services.AddScoped<IReportService, ReportService>();
                 builder.Services.AddScoped<IPlantService, PlantService>();
-                builder.Services.AddScoped<FloraManager.Mappers.PlantMapper>();
-                builder.Services.AddScoped<FloraManager.Mappers.PlantSpeciesMapper>();
-                builder.Services.AddScoped<FloraManager.Mappers.CareTaskMapper>();
-                builder.Services.AddScoped<FloraManager.Mappers.CareProductMapper>();
+                builder.Services.AddScoped<PlantMapper>();
+                builder.Services.AddScoped<PlantSpeciesMapper>();
+                builder.Services.AddScoped<CareTaskMapper>();
+                builder.Services.AddScoped<CareProductMapper>();
 
                 builder.Services.AddHostedService<UpcomingTasksReportBackgroundService>();
 
@@ -65,7 +65,6 @@ namespace FloraManager
                 using (var scope = app.Services.CreateScope())
                 {
                     var services = scope.ServiceProvider;
-
                     var db = services.GetRequiredService<ApplicationDbContext>();
                     await db.Database.MigrateAsync();
 
