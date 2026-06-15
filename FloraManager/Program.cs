@@ -65,35 +65,12 @@ namespace FloraManager
                 using (var scope = app.Services.CreateScope())
                 {
                     var services = scope.ServiceProvider;
-                    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
                     var db = services.GetRequiredService<ApplicationDbContext>();
                     await db.Database.MigrateAsync();
 
-                    foreach (var roleName in new[] { "Admin", "Opiekun", "Gość" })
-                    {
-                        if (!await roleManager.RoleExistsAsync(roleName))
-                            await roleManager.CreateAsync(new IdentityRole(roleName));
-                    }
-
-                    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-                    const string adminEmail = "admin@floramanager.pl";
-                    const string adminPassword = "Admin123!";
-
-                    var adminUser = await userManager.FindByEmailAsync(adminEmail);
-                    if (adminUser == null)
-                    {
-                        var newAdmin = new ApplicationUser();
-                        await userManager.SetUserNameAsync(newAdmin, adminEmail);
-                        await userManager.SetEmailAsync(newAdmin, adminEmail);
-                        newAdmin.EmailConfirmed = true;
-
-                        var createResult = await userManager.CreateAsync(newAdmin, adminPassword);
-                        if (createResult.Succeeded)
-                        {
-                            await userManager.AddToRoleAsync(newAdmin, "Admin");
-                        }
-                    }
+                    var configuration = services.GetRequiredService<IConfiguration>();
+                    await DbSeeder.SeedRolesAndUsersAsync(services, configuration);
                 }
 
                 if (app.Environment.IsDevelopment())
