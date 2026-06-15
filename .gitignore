@@ -481,11 +481,10 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Ignorowanie wgranych plików użytkowników (zdjęcia roślin itp.)
-**/uploads/
+# --- Ignorowane pliki wgrywane przez użytkowników w wwwroot ---
+FloraManager/wwwroot/images/*
+FloraManager/wwwroot/uploads/documents/*
 
-# --- Ignorowane pliki wgrywane przez użytkowników ---
-**/wwwroot/images/*
-**/wwwroot/uploads/documents/*
-!**/wwwroot/uploads/images/.gitkeep
-!**/wwwroot/uploads/documents/.gitkeep
+# Zachowane puste pliki
+!FloraManager/wwwroot/images/.gitkeep
+!FloraManager/wwwroot/uploads/documents/.gitkeep

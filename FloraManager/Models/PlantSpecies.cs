@@ -14,11 +14,11 @@ namespace FloraManager.Models
         [MaxLength(100)]
         public string? LatinName { get; set; }
 
-        [MaxLength(50)]
-        public string? LightRequirements { get; set; }
+        [Required]
+        public LightRequirement LightRequirements { get; set; }
 
-        [MaxLength(50)]
-        public string? WaterRequirements { get; set; }
+        [Required]
+        public WaterRequirement WaterRequirements { get; set; }
 
         public string? DefaultImageUrl { get; set; }
     }
