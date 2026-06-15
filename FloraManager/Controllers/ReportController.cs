@@ -62,5 +62,15 @@ namespace FloraManager.Controllers
 
             return File(pdf, "application/pdf", "raport-sql-profiler.pdf");
         }
+
+        [AllowAnonymous]
+        public IActionResult IndexesReport()
+        {
+            var pdf = Document.Create(container =>
+                    new IndexesReport().Compose(container))
+                .GeneratePdf();
+
+            return File(pdf, "application/pdf", "raport-indeksy.pdf");
+        }
     }
 }

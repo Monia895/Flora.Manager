@@ -166,7 +166,11 @@ namespace FloraManager.Data.Migrations
 
                     b.HasIndex("AssignedToUserId");
 
-                    b.HasIndex("PlantId");
+                    b.HasIndex("PlantId")
+                        .HasDatabaseName("IX_CareTasks_PlantId");
+
+                    b.HasIndex("ScheduledDate")
+                        .HasDatabaseName("IX_CareTasks_ScheduledDate");
 
                     b.ToTable("CareTasks");
                 });
@@ -274,6 +278,9 @@ namespace FloraManager.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CommonName")
+                        .HasDatabaseName("IX_Plants_CommonName");
 
                     b.HasIndex("PlantSpeciesId");
 
