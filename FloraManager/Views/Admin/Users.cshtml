@@ -1,0 +1,48 @@
+﻿@model List<FloraManager.Controllers.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Zarządzanie użytkownikami";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Zarządzanie użytkownikami</h2>
+        <p class="text-muted mb-0">Zmień rolę użytkowników w systemie.</p>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-success">
+            <tr>
+                <th>Email</th>
+                <th>Aktualna rola</th>
+                <th>Zmień rolę</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>
+                        <span class="badge @(user.CurrentRole == "Admin" ? "bg-danger" : user.CurrentRole == "Opiekun" ? "bg-success" : "bg-secondary")">
+                            @user.CurrentRole
+                        </span>
+                    </td>
+                    <td>
+                        <form asp-action="ChangeRole" asp-controller="Admin" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="userId" value="@user.UserId" />
+                            <select name="newRole" class="form-select form-select-sm" style="width: auto;">
+                                <option value="Admin" selected="@(user.CurrentRole == "Admin")">Admin</option>
+                                <option value="Opiekun" selected="@(user.CurrentRole == "Opiekun")">Opiekun</option>
+                                <option value="Gość" selected="@(user.CurrentRole == "Gość")">Gość</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-success">Zmień</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
