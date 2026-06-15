@@ -1,10 +1,12 @@
 using FloraManager.Data;
 using FloraManager.Mappers;
+using FloraManager.Models;
 using FloraManager.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NLog;
 using NLog.Web;
+using QuestPDF.Infrastructure;
 
 namespace FloraManager
 {
@@ -34,25 +36,29 @@ namespace FloraManager
 
                 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                 {
-                    //zmienic na true w przyszłości jeżeli chcemy żeby potwierdzenie maila bylo konieczne
                     options.SignIn.RequireConfirmedAccount = false;
                 })
                     .AddRoles<IdentityRole>()
                     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+                builder.Services.Configure<EmailSettings>(
+                    builder.Configuration.GetSection("EmailSettings"));
 
                 builder.Services.AddControllersWithViews();
 
                 builder.Services.AddEndpointsApiExplorer();
                 builder.Services.AddSwaggerGen();
-                builder.Services.AddScoped<IReportService, ReportService>();
-                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
+                QuestPDF.Settings.License = LicenseType.Community;
+
+                builder.Services.AddScoped<IReportService, ReportService>();
                 builder.Services.AddScoped<IPlantService, PlantService>();
                 builder.Services.AddScoped<FloraManager.Mappers.PlantMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.PlantSpeciesMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.CareTaskMapper>();
                 builder.Services.AddScoped<FloraManager.Mappers.CareProductMapper>();
+
+                builder.Services.AddHostedService<UpcomingTasksReportBackgroundService>();
 
                 var app = builder.Build();
 
@@ -70,7 +76,6 @@ namespace FloraManager
                             await roleManager.CreateAsync(new IdentityRole(roleName));
                     }
 
-                    // admin
                     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
                     const string adminEmail = "admin@floramanager.pl";
                     const string adminPassword = "Admin123!";
