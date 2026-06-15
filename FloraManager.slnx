@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="FloraManager.PerformanceTests/FloraManager.PerformanceTests.csproj" Id="0f27a131-6caf-4609-8bbf-ec78fc76abf7" />
   <Project Path="FloraManager.Tests/FloraManager.Tests.csproj" />
   <Project Path="FloraManager/FloraManager.csproj" />
 </Solution>
