@@ -37,6 +37,10 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="CareProducts" asp-action="Index">Katalog Preparatów</a>
                         </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a class="nav-link" asp-controller="Admin" asp-action="Users">Panel Admina</a>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

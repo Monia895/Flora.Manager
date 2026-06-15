@@ -10,7 +10,7 @@
     <div class="d-flex gap-2 align-items-center flex-wrap">
         <input type="text" id="searchInput" class="form-control" style="min-width: 250px;" placeholder="Szukaj preparatu...">
 
-        @if (User.IsInRole("Admin") || User.IsInRole("Opiekun"))
+        @if (User.IsInRole("Admin"))
         {
             <button class="btn btn-outline-info text-nowrap" data-bs-toggle="modal" data-bs-target="#addProductModal">
                 + Dodaj preparat
