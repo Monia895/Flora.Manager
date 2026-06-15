@@ -113,11 +113,10 @@
 
 @section Scripts {
     <script>
-        // SPRAWDZANIE ROLI: Serwer C# wstrzykuje tu 'true' lub 'false' w zależności od uprawnień
         const isAdmin = @User.IsInRole("Admin").ToString().ToLower();
 
         let allSpecies = [];
-        let currentEditImageUrl = null; // Przechowuje dotychczasowe zdjęcie podczas edycji
+        let currentEditImageUrl = null;
 
         document.addEventListener("DOMContentLoaded", async function() {
             await loadSpecies();
@@ -152,7 +151,6 @@
 
                 allSpecies = await response.json();
 
-                // Uruchamiamy triggerSearch zamiast renderSpecies, aby zachować filtr po edycji
                 const searchInput = document.getElementById('searchSpeciesInput');
                 if (searchInput && searchInput.value) {
                     searchInput.dispatchEvent(new Event('input'));
@@ -183,7 +181,6 @@
                 const imgPath = s.defaultImageUrl || s.DefaultImageUrl;
                 const imageUrl = imgPath ? imgPath : '';
 
-                // Generowanie przycisku "Edytuj" TYLKO dla Admina
                 const editButtonHtml = isAdmin
                     ? `<button class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 shadow-sm" onclick="openEditModal(${s.id})" style="opacity: 0.8;"><i class="bi bi-pencil-fill text-warning"></i> Edytuj</button>`
                     : '';
@@ -209,7 +206,6 @@
             });
         }
 
-        // --- FUNKCJE DODAWANIA (BEZ ZMIAN) ---
         document.getElementById('addSpeciesForm')?.addEventListener('submit', async function(e) {
             e.preventDefault();
             const btnSave = document.getElementById('btnSaveSpecies');
@@ -259,9 +255,6 @@
             }
         });
 
-        // --- NOWE FUNKCJE: EDYCJA GATUNKU ---
-
-        // 1. Otwieranie modala edycji i ładowanie danych
         function openEditModal(id) {
             const species = allSpecies.find(s => s.id === id);
             if (!species) return;
@@ -271,14 +264,13 @@
             document.getElementById('EditSpeciesLatinName').value = species.latinName || '';
             document.getElementById('EditSpeciesLight').value = species.lightRequirements || '';
             document.getElementById('EditSpeciesWater').value = species.waterRequirements || '';
-            document.getElementById('EditSpeciesImageInput').value = ''; // Czyścimy pole pliku
+            document.getElementById('EditSpeciesImageInput').value = '';
 
-            currentEditImageUrl = species.defaultImageUrl || species.DefaultImageUrl; // Zapamiętujemy stare zdjęcie
+            currentEditImageUrl = species.defaultImageUrl || species.DefaultImageUrl;
 
             new bootstrap.Modal(document.getElementById('editSpeciesModal')).show();
         }
 
-        // 2. Wysyłanie zaktualizowanych danych
         document.getElementById('editSpeciesForm')?.addEventListener('submit', async function(e) {
             e.preventDefault();
             const btnUpdate = document.getElementById('btnUpdateSpecies');
@@ -286,10 +278,9 @@
             btnUpdate.textContent = "Aktualizowanie...";
 
             const id = document.getElementById('EditSpeciesId').value;
-            let finalImageUrl = currentEditImageUrl; // Domyślnie zostawiamy stare zdjęcie
+            let finalImageUrl = currentEditImageUrl;
             const fileInput = document.getElementById('EditSpeciesImageInput');
 
-            // Jeśli wybrano nowe zdjęcie, wgrywamy je
             if (fileInput.files.length > 0) {
                 const formData = new FormData();
                 formData.append('file', fileInput.files[0]);
@@ -317,7 +308,7 @@
                 });
                 if (response.ok) {
                     bootstrap.Modal.getInstance(document.getElementById('editSpeciesModal')).hide();
-                    await loadSpecies(); // Odświeżamy listę bez przeładowywania strony
+                    await loadSpecies();
                 } else {
                     alert("Nie masz uprawnień do edycji lub wystąpił błąd bazy.");
                 }
