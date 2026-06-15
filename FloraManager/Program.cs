@@ -41,11 +41,10 @@ namespace FloraManager
                     .AddRoles<IdentityRole>()
                     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-<<<<<<< HEAD
-=======
+   
+
                 builder.Services.Configure<EmailSettings>(
                     builder.Configuration.GetSection("EmailSettings"));
->>>>>>> d686962878970587b0bc0b4b94baa8f8449d0fa3
 
                 builder.Services.AddControllersWithViews();
 
