@@ -1,65 +1,87 @@
 ﻿using FloraManager.Data;
 using FloraManager.DTOs;
 using FloraManager.Models;
+using FloraManager.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Route("api/species")]
-[ApiController]
-public class SpeciesApiController : ControllerBase
+namespace FloraManager.Controllers
 {
-    private readonly ApplicationDbContext _context;
-    public SpeciesApiController(ApplicationDbContext context) => _context = context;
-
-    [HttpGet]
-    public async Task<IActionResult> Get() => Ok(await _context.PlantSpecies.ToListAsync());
-
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, [FromBody] UpdatePlantSpeciesDto dto)
+    [Route("api/species")]
+    [ApiController]
+    [Authorize(Roles = "Admin,Opiekun")]
+    public class SpeciesApiController : ControllerBase
     {
-        var species = await _context.PlantSpecies.FindAsync(id);
-        if (species == null)
+        private readonly ApplicationDbContext _context;
+        private readonly PlantSpeciesMapper _mapper;
+
+        public SpeciesApiController(ApplicationDbContext context, PlantSpeciesMapper mapper)
         {
-            return NotFound();
+            _context = context;
+            _mapper = mapper;
         }
-        species.Name = dto.Name;
-        species.LatinName = dto.LatinName;
-        species.LightRequirements = dto.LightRequirements;
-        species.WaterRequirements = dto.WaterRequirements;
-        species.DefaultImageUrl = dto.DefaultImageUrl;
 
-        await _context.SaveChangesAsync();
-
-        return NoContent();
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreatePlantSpeciesDto dto)
-    {
-        var species = new PlantSpecies
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> Get()
         {
-            Name = dto.Name,
-            LatinName = dto.LatinName,
-            LightRequirements = dto.LightRequirements,
-            WaterRequirements = dto.WaterRequirements,
-            DefaultImageUrl = dto.DefaultImageUrl
-        };
+            var species = await _context.PlantSpecies.ToListAsync();
+            return Ok(species);
+        }
 
-        _context.PlantSpecies.Add(species);
-        await _context.SaveChangesAsync();
-        return Ok(species);
-    }
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreatePlantSpeciesDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var species = await _context.PlantSpecies.FindAsync(id);
-        if (species == null) return NotFound();
+            var species = _mapper.CreateDtoToPlantSpecies(dto);
 
-        _context.PlantSpecies.Remove(species);
-        await _context.SaveChangesAsync();
-        return NoContent();
+            _context.PlantSpecies.Add(species);
+            await _context.SaveChangesAsync();
+
+            return Ok(species);
+        }
+
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] UpdatePlantSpeciesDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var species = await _context.PlantSpecies.FindAsync(id);
+            if (species == null)
+            {
+                return NotFound();
+            }
+
+            _mapper.UpdatePlantSpeciesFromDto(dto, species);
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var species = await _context.PlantSpecies.FindAsync(id);
+            if (species == null)
+            {
+                return NotFound();
+            }
+
+            _context.PlantSpecies.Remove(species);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
     }
 }

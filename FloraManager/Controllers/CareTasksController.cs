@@ -1,6 +1,7 @@
 ﻿using FloraManager.Data;
 using FloraManager.Models;
 using FloraManager.DTOs;
+using FloraManager.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,10 +15,12 @@ namespace FloraManager.Controllers
     public class CareTasksController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly CareTaskMapper _mapper;
 
-        public CareTasksController(ApplicationDbContext context)
+        public CareTasksController(ApplicationDbContext context, CareTaskMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         [HttpGet("plant/{plantId}")]
@@ -26,17 +29,11 @@ namespace FloraManager.Controllers
             var tasks = await _context.CareTasks
                 .Where(t => t.PlantId == plantId)
                 .OrderBy(t => t.ScheduledDate)
-                .Select(t => new CareTaskDto
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    Status = t.Status.ToString(),
-                    ScheduledDate = t.ScheduledDate
-                })
                 .ToListAsync();
 
-            return Ok(tasks);
+            var dtos = tasks.Select(t => _mapper.TaskToTaskDto(t));
+
+            return Ok(dtos);
         }
 
         [HttpPost]
@@ -45,38 +42,14 @@ namespace FloraManager.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var task = new CareTask
-            {
-                Title = dto.Title,
-                Description = dto.Description,
-                ScheduledDate = dto.ScheduledDate,
-                PlantId = dto.PlantId,
-                Status = FloraManager.Models.TaskStatus.Planned,
-                AssignedToUserId = userId
-            };
+            var task = _mapper.CreateDtoToTask(dto);
+            task.Status = FloraManager.Models.TaskStatus.Planned;
+            task.AssignedToUserId = userId;
 
             _context.CareTasks.Add(task);
             await _context.SaveChangesAsync();
 
             return Ok();
-        }
-
-        [HttpPut("{id}/complete")]
-        [Authorize(Roles = "Admin,Opiekun")]
-        public async Task<IActionResult> MarkTaskAsCompleted(int id)
-        {
-            var task = await _context.CareTasks.FindAsync(id);
-            if (task == null)
-            {
-                return NotFound();
-            }
-
-            task.Status = FloraManager.Models.TaskStatus.Completed;
-            task.CompletedDate = DateTime.UtcNow;
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
 
         [HttpGet("upcoming")]
@@ -89,17 +62,11 @@ namespace FloraManager.Controllers
                 .Where(t => t.ScheduledDate.Date >= today &&
                             t.Status == FloraManager.Models.TaskStatus.Planned)
                 .OrderBy(t => t.ScheduledDate)
-                .Select(t => new CareTaskDto
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    Status = t.Status.ToString(),
-                    ScheduledDate = t.ScheduledDate
-                })
                 .ToListAsync();
 
-            return Ok(upcoming);
+            var dtos = upcoming.Select(t => _mapper.TaskToTaskDto(t));
+
+            return Ok(dtos);
         }
 
         [HttpPut("{id}/status")]

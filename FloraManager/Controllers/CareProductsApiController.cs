@@ -1,6 +1,7 @@
 ﻿using FloraManager.Data;
 using FloraManager.DTOs;
 using FloraManager.Models;
+using FloraManager.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +14,12 @@ namespace FloraManager.Controllers
     public class CareProductsApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly CareProductMapper _mapper;
 
-        public CareProductsApiController(ApplicationDbContext context)
+        public CareProductsApiController(ApplicationDbContext context, CareProductMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         [HttpGet]
@@ -38,16 +41,8 @@ namespace FloraManager.Controllers
                 return BadRequest(ModelState);
             }
 
-            var product = new CareProduct
-            {
-                Name = dto.Name,
-                Description = dto.Description,
-                Type = (ProductType)dto.Type,
-                Dosage = dto.Dosage,
-                Unit = dto.Unit,
-                PricePerUnit = dto.PricePerUnit,
-                IsActive = true
-            };
+            var product = _mapper.CreateDtoToCareProduct(dto);
+            product.IsActive = true;
 
             _context.CareProducts.Add(product);
             await _context.SaveChangesAsync();
