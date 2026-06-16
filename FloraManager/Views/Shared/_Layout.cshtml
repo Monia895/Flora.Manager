@@ -16,30 +16,59 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm mb-3"
+             style="background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 50%, #40916c 100%); box-shadow: 0 2px 15px rgba(27,67,50,0.3);">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FloraManager</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2"
+                   asp-area="" asp-controller="Home" asp-action="Index"
+                   style="color: #d8f3dc; font-size: 1.3rem; letter-spacing: 0.5px;">
+                    🌿 FloraManager
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation"
+                        style="color: #d8f3dc;">
+                    <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Start</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"
+                               style="color: #b7e4c7; transition: color 0.2s;"
+                               onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b7e4c7'">
+                                🏠 Start
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Index">Moje Rośliny</a>
+                            <a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index"
+                               style="color: #b7e4c7; transition: color 0.2s;"
+                               onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b7e4c7'">
+                                🌱 Moje Rośliny
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Species" asp-action="Index">Panel Roślin</a>
+                            <a class="nav-link" asp-area="" asp-controller="Species" asp-action="Index"
+                               style="color: #b7e4c7; transition: color 0.2s;"
+                               onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b7e4c7'">
+                                🌿 Panel Roślin
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CareProducts" asp-action="Index">Katalog Preparatów</a>
+                            <a class="nav-link" asp-area="" asp-controller="CareProducts" asp-action="Index"
+                               style="color: #b7e4c7; transition: color 0.2s;"
+                               onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b7e4c7'">
+                                💧 Katalog Preparatów
+                            </a>
                         </li>
                         @if (User.IsInRole("Admin"))
                         {
-                            <a class="nav-link" asp-controller="Admin" asp-action="Users">Panel Admina</a>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Users"
+                                   style="color: #b7e4c7; transition: color 0.2s;"
+                                   onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b7e4c7'">
+                                    ⚙️ Panel Admina
+                                </a>
+                            </li>
                         }
                     </ul>
                     <partial name="_LoginPartial" />
