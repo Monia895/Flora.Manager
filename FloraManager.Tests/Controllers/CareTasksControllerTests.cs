@@ -2,6 +2,7 @@
 using FloraManager.Data;
 using FloraManager.DTOs;
 using FloraManager.Models;
+using FloraManager.Mappers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +34,9 @@ namespace FloraManager.Tests.Controllers
                 new Claim(ClaimTypes.NameIdentifier, userId)
             }, "mock"));
 
-            return new CareTasksController(context)
+            var mapper = new CareTaskMapper();
+
+            return new CareTasksController(context, mapper)
             {
                 ControllerContext = new ControllerContext
                 {
@@ -49,7 +52,8 @@ namespace FloraManager.Tests.Controllers
             context.CareTasks.Add(new CareTask { Id = 1, PlantId = 5, Title = "Podlewanie", Status = FloraManager.Models.TaskStatus.Planned });
             await context.SaveChangesAsync();
 
-            var controller = new CareTasksController(context);
+            var mapper = new CareTaskMapper();
+            var controller = new CareTasksController(context, mapper);
 
             var result = await controller.GetTasksForPlant(5);
 

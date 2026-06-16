@@ -2,6 +2,7 @@
 using FloraManager.Data;
 using FloraManager.DTOs;
 using FloraManager.Models;
+using FloraManager.Mappers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -10,7 +11,7 @@ using Xunit;
 
 namespace FloraManager.Tests.Controllers
 {
-    public class PlantSpeciesControllerTests
+    public class SpeciesApiControllerTests
     {
         private async Task<ApplicationDbContext> GetDbContextAsync()
         {
@@ -27,7 +28,9 @@ namespace FloraManager.Tests.Controllers
         public async Task Create_ShouldReturnOk_WithCreatedSpecies()
         {
             using var context = await GetDbContextAsync();
-            var controller = new PlantSpeciesController(context);
+            var mapper = new PlantSpeciesMapper();
+            var controller = new SpeciesApiController(context, mapper);
+
             var dto = new CreatePlantSpeciesDto { Name = "Monstera", LatinName = "Monstera deliciosa" };
 
             var result = await controller.Create(dto);
@@ -41,7 +44,9 @@ namespace FloraManager.Tests.Controllers
         public async Task Update_ShouldReturnNotFound_WhenSpeciesDoesNotExist()
         {
             using var context = await GetDbContextAsync();
-            var controller = new PlantSpeciesController(context);
+            var mapper = new PlantSpeciesMapper();
+            var controller = new SpeciesApiController(context, mapper);
+
             var dto = new UpdatePlantSpeciesDto { Name = "Test" };
 
             var result = await controller.Update(999, dto);
