@@ -5,21 +5,151 @@
     ViewData["Title"] = "FloraManager - Twój opiekun roślin";
 }
 
-<div class="text-center mt-5">
-    <h1 class="display-4">Witaj w FloraManager! 🌿</h1>
-    <p class="lead">Zapanuj nad podlewaniem i pielęgnacją swoich roślin w jednym miejscu.</p>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    .hero {
+        background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+        border-radius: 20px;
+        padding: 60px 40px;
+        margin-bottom: 50px;
+    }
+
+    .feature-card {
+        border: none;
+        border-radius: 16px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: default;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1) !important;
+        }
+
+    .feature-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 16px;
+    }
+</style>
+
+<style>
+    .hero {
+        background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+        border-radius: 20px;
+        padding: 60px 40px;
+        margin-bottom: 50px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .leaf {
+        position: absolute;
+        opacity: 0.12;
+        animation: float 6s ease-in-out infinite;
+    }
+
+        .leaf:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .leaf:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        .leaf:nth-child(4) {
+            animation-delay: 3s;
+        }
+
+        .leaf:nth-child(5) {
+            animation-delay: 4s;
+        }
+
+        .leaf:nth-child(6) {
+            animation-delay: 5s;
+        }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-15px) rotate(5deg);
+        }
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle at 20% 50%, rgba(82, 183, 136, 0.08) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(45, 106, 79, 0.08) 0%, transparent 50%);
+        pointer-events: none;
+    }
+</style>
+
+<div class="hero text-center">
+
+    <!-- Pływające liście -->
+    <svg class="leaf" style="top:10%; left:3%; width:120px;" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,90 Q30,50 60,30 Q80,20 90,10 Q85,40 70,60 Q50,80 10,90Z" fill="#2d6a4f" />
+        <line x1="10" y1="90" x2="90" y2="10" stroke="#1b4332" stroke-width="1.5" />
+    </svg>
+
+    <svg class="leaf" style="top:5%; right:5%; width:160px; transform:scaleX(-1);" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,90 Q30,50 60,30 Q80,20 90,10 Q85,40 70,60 Q50,80 10,90Z" fill="#40916c" />
+        <line x1="10" y1="90" x2="90" y2="10" stroke="#2d6a4f" stroke-width="1.5" />
+    </svg>
+
+    <svg class="leaf" style="bottom:5%; left:8%; width:100px; transform:rotate(30deg);" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,90 Q30,50 60,30 Q80,20 90,10 Q85,40 70,60 Q50,80 10,90Z" fill="#52b788" />
+        <line x1="10" y1="90" x2="90" y2="10" stroke="#40916c" stroke-width="1.5" />
+    </svg>
+
+    <svg class="leaf" style="bottom:10%; right:3%; width:130px; transform:scaleX(-1) rotate(-20deg);" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,90 Q30,50 60,30 Q80,20 90,10 Q85,40 70,60 Q50,80 10,90Z" fill="#1b4332" />
+        <line x1="10" y1="90" x2="90" y2="10" stroke="#1b4332" stroke-width="1.5" />
+    </svg>
+
+    <svg class="leaf" style="top:40%; left:1%; width:80px; transform:rotate(-15deg);" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,90 Q30,50 60,30 Q80,20 90,10 Q85,40 70,60 Q50,80 10,90Z" fill="#40916c" />
+    </svg>
+
+    <svg class="leaf" style="top:30%; right:1%; width:90px; transform:scaleX(-1) rotate(10deg);" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,90 Q30,50 60,30 Q80,20 90,10 Q85,40 70,60 Q50,80 10,90Z" fill="#52b788" />
+    </svg>
+
+    <h1 class="display-4 fw-bold mb-3" style="position:relative; z-index:1;">Witaj w FloraManager 🌿</h1>
+    <p class="lead text-muted mb-4" style="position:relative; z-index:1;">Twój osobisty asystent pielęgnacji roślin domowych.</p>
 
     @if (!SignInManager.IsSignedIn(User))
     {
-        <div class="mt-4">
-            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Zaloguj się</a>
-            <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Register">Zarejestruj się</a>
+        <div style="position:relative; z-index:1;">
+            <a class="btn btn-success btn-lg me-2 px-4" asp-area="Identity" asp-page="/Account/Login">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Zaloguj się
+            </a>
+            <a class="btn btn-outline-success btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">
+                <i class="bi bi-person-plus me-1"></i> Zarejestruj się
+            </a>
         </div>
     }
     else
     {
-        <div class="mt-4">
-            @* <a class="btn btn-success btn-lg" asp-controller="Plants" asp-action="Index">Przejdź do moich roślin</a> *@
+        <div style="position:relative; z-index:1;">
+            <a class="btn btn-success btn-lg me-2 px-4" asp-controller="Plant" asp-action="Index">
+                <i class="bi bi-flower1 me-1"></i> Moje rośliny
+            </a>
+            <a class="btn btn-outline-success btn-lg px-4" asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-grid me-1"></i> Panel główny
+            </a>
         </div>
     }
 </div>
+
+   
