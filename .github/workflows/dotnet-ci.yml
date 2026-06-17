@@ -11,24 +11,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    # 1. Pobranie kodu z repozytorium
     - name: Checkout code
       uses: actions/checkout@v4
 
-    # 2. Instalacja środowiska .NET 10
     - name: Setup .NET 10
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '10.0.x'
 
-    # 3. Przywrócenie zależności
     - name: Restore dependencies
       run: dotnet restore
 
-    # 4. Zbudowanie projektu w trybie Release
     - name: Build project
       run: dotnet build --configuration Release --no-restore
 
-    # 5. Uruchomienie testów jednostkowych
     - name: Run tests
       run: dotnet test --no-build --configuration Release --verbosity normal
